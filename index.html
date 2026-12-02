@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oncer: exactly-once actions for AI agents</title>
+  <meta name="description" content="Open-source Python library that makes AI agent actions happen exactly once. Oncer checks the target system before it retries, so nothing is done twice or lost.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://oncer.dev/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oncer.dev/">
+  <meta property="og:site_name" content="Oncer">
+  <meta property="og:title" content="Oncer: exactly-once actions for AI agents">
+  <meta property="og:description" content="Your agent clicks save. The request times out. Did it happen? Oncer checks before it retries, so nothing is done twice or lost.">
+  <meta property="og:image" content="https://oncer.dev/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Oncer: make agent actions happen exactly once.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Oncer: exactly-once actions for AI agents">
+  <meta name="twitter:description" content="Your agent clicks save. The request times out. Did it happen? Oncer checks before it retries, so nothing is done twice or lost.">
+  <meta name="twitter:image" content="https://oncer.dev/assets/og.png">
+  <meta name="twitter:image:alt" content="Oncer: make agent actions happen exactly once.">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("motion")</script>
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a class="wordmark" href="/" aria-label="Oncer home">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="5"/></svg>
+        oncer
+      </a>
+      <div class="nav__right" data-slot="nav">
+        <a class="nav__link" href="mailto:jay@oncer.dev">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Open source <span aria-hidden="true">·</span> Python <span aria-hidden="true">·</span> Launching soon</p>
+
+      <div class="hero__copy">
+        <h1 id="hero-title">Make agent actions happen <span class="h1-accent">exactly once.</span></h1>
+        <p class="lede">Your agent clicks save. The request times out. Did it happen? Oncer checks before it retries, so nothing is done twice or lost.</p>
+        <div class="hero__row" data-slot="hero">
+          <div class="actions">
+            <a class="btn btn--primary" href="mailto:jay@oncer.dev?subject=Oncer%20early%20access" data-early-access>Request access</a>
+            <a class="btn btn--ghost" href="mailto:jay@oncer.dev">Talk to us</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <div class="demo" data-demo>
+          <div class="demo__head">
+            <div class="seg" role="tablist" aria-label="Demo">
+              <button class="seg__btn" role="tab" id="tab-story" aria-controls="panel-story" aria-selected="true">What happens</button>
+              <button class="seg__btn" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Code</button>
+            </div>
+            <span class="scenario" data-scenario aria-hidden="true"><span class="scenario__dot"></span><span class="scenario__text">Without Oncer</span></span>
+            <button class="copy copy--text demo__copy" type="button" data-copy="code-example" aria-label="Copy code example">
+              <svg class="copy__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
+              <svg class="copy__done" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3.5 8.5 3 3 6-7"/></svg>
+              <span class="copy__label">Copy</span>
+            </button>
+          </div>
+
+          <div class="demo__body">
+            <div class="panel is-active" role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabindex="0">
+              <div class="story" data-story>
+                <section class="scene scene--without" aria-label="Without Oncer: the agent retries after a timeout and creates a duplicate booking.">
+                  <p class="scene__label"><span class="scenario__dot" aria-hidden="true"></span>Without Oncer</p>
+                  <div class="call"><code><span class="f">create_booking</span>(<span class="call__args">guest=<span class="s">"ana@acme.com"</span></span><span class="call__short">…</span>)</code></div>
+                  <ol class="rows">
+                    <li class="row" data-tone="blue"><span class="tag">IN_FLIGHT</span><span class="msg">calling booking system…</span></li>
+                    <li class="row" data-tone="amber"><span class="tag">TIMEOUT</span><span class="msg">no response after 30s</span></li>
+                    <li class="row" data-tone="gray"><span class="tag">RETRY</span><span class="msg">agent retries blindly</span></li>
+                    <li class="row" data-tone="blue"><span class="tag">IN_FLIGHT</span><span class="msg">calling it again…</span></li>
+                    <li class="row row--final" data-tone="red"><span class="tag">DUPLICATE</span><span class="msg">2 bookings for ana@acme.com</span></li>
+                  </ol>
+                </section>
+                <section class="scene scene--with" aria-label="With Oncer: after the timeout, Oncer finds the booking already exists and commits it once, without retrying.">
+                  <p class="scene__label"><span class="scenario__dot" aria-hidden="true"></span>With Oncer</p>
+                  <div class="call"><code><span class="f">create_booking</span>(<span class="call__args">guest=<span class="s">"ana@acme.com"</span></span><span class="call__short">…</span>)</code></div>
+                  <ol class="rows">
+                    <li class="row" data-tone="blue"><span class="tag">IN_FLIGHT</span><span class="msg">calling booking system…</span></li>
+                    <li class="row" data-tone="amber"><span class="tag">TIMEOUT</span><span class="msg">no response after 30s</span></li>
+                    <li class="row" data-tone="violet"><span class="tag">PROBING</span><span class="msg">checking booking system…</span></li>
+                    <li class="row" data-tone="green"><span class="tag">FOUND</span><span class="msg">booking exists (bk_48213)</span></li>
+                    <li class="row row--final" data-tone="green"><span class="tag">COMMITTED</span><span class="msg">executed once · no retry</span></li>
+                  </ol>
+                </section>
+              </div>
+            </div>
+
+            <div class="panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" tabindex="0">
+<pre><code id="code-example"><span class="k">import</span> oncer
+
+<span class="d">@oncer.action</span>(
+    type=<span class="s">"booking.create"</span>,
+    keys=<span class="k">lambda</span> guest, date: {<span class="s">"guest"</span>: guest, <span class="s">"date"</span>: date},
+    <span class="c"># timed out? Oncer checks before retrying</span>
+    probe=find_booking,
+)
+<span class="k">async def</span> <span class="f">create_booking</span>(guest: str, date: str) -&gt; dict:
+    <span class="k">return await</span> bookings.create(guest=guest, date=date)</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p data-slot="footer">© 2026 Oncer <span aria-hidden="true">·</span> <a href="mailto:jay@oncer.dev">jay@oncer.dev</a> <span aria-hidden="true">·</span> <span class="nowrap">Open source (Apache-2.0) at launch</span></p>
+  </footer>
+
+  <dialog class="modal" id="early-access" aria-labelledby="modal-title">
+    <div class="modal__head">
+      <h2 id="modal-title">Request access</h2>
+      <button class="modal__close" type="button" data-close aria-label="Close">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <p class="modal__sub">We're working with a few early teams whose agents write into systems they don't control.</p>
+    <div class="modal__form" data-form-slot></div>
+    <div class="modal__thanks" data-thanks hidden>
+      <p class="modal__thanks-title">Thanks — I'll be in touch.</p>
+      <p class="modal__thanks-text">If it's easier to describe your setup in writing, email me at <a href="mailto:jay@oncer.dev">jay@oncer.dev</a>.</p>
+      <p class="modal__thanks-text">— Jay</p>
+    </div>
+  </dialog>
+</body>
+</html>
