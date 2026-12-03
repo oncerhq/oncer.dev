@@ -67,10 +67,10 @@ document.addEventListener("click", async (event) => {
 
   function open(event) {
     event.preventDefault();
+    const fallback = event.currentTarget.href; // mailto:jay@oncer.dev?subject=Oncer%20early%20access
     if (!slot.firstChild) {
       // Created on first open, so nothing loads from Tally until someone asks for the form.
-      // Tally's embed script sizes the iframe to the form; without it, the iframe loads
-      // directly at a fixed height that fits the two fields and the button.
+      // Tally's embed script sizes the iframe to the form.
       const frame = document.createElement("iframe");
       frame.dataset.tallySrc = embedUrl;
       frame.title = "Request access form";
@@ -79,7 +79,12 @@ document.addEventListener("click", async (event) => {
       const script = document.createElement("script");
       script.src = "https://tally.so/widgets/embed.js";
       script.onload = () => window.Tally ? window.Tally.loadEmbeds() : (frame.src = embedUrl);
-      script.onerror = () => { frame.src = embedUrl; };
+      // If Tally's script can't load (blocked or offline), use the link's mailto: instead.
+      script.onerror = () => {
+        dialog.close();
+        slot.replaceChildren();
+        window.location.href = fallback;
+      };
       document.head.append(script);
     }
     dialog.showModal();
@@ -143,34 +148,37 @@ tabs.forEach((tab, i) => {
 });
 
 // --- Story: "Without Oncer", then "With Oncer", on a loop -----------------------
-// Steps are pre-rendered dimmed and light up in sequence; the final state holds 2s.
-// Without JS, or with reduced motion, both final states show side by side.
+// Steps are pre-rendered dimmed and light up in sequence; the final state holds 2.5s.
+// The Without | With switch jumps to a sequence and pauses the loop for 10s.
+// Without JS, or with reduced motion, both final states show stacked, no animation.
 (() => {
   const story = $("[data-story]");
-  const scenario = $("[data-scenario]");
-  const scenarioText = $(".scenario__text", scenario);
+  const switchButtons = $$("[data-switch] [data-scene]");
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
   const scenes = $$(".scene", story);
-  const names = ["Without Oncer", "With Oncer"];
   const at = [250, 950, 1950, 2850, 3750]; // when each of the 5 steps lights up (ms)
-  const hold = 2000;
+  const hold = 2500;                        // after the final step (DUPLICATE / COMMITTED)
+  const pauseAfterClick = 10000;
   let timers = [];
+  let pausedUntil = 0;
 
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const markSwitch = (index) =>
+    switchButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
 
   function playScene(index) {
+    clear();
     const rows = $$(".row", scenes[index]);
     rows.forEach((row) => row.classList.remove("is-lit"));
     scenes.forEach((scene, i) => scene.classList.toggle("is-active", i === index));
-    scenarioText.textContent = names[index];
-    scenario.classList.toggle("is-with", index === 1);
+    markSwitch(index);
     rows.forEach((row, i) => later(() => row.classList.add("is-lit"), at[i]));
-    later(() => playScene((index + 1) % scenes.length), at[at.length - 1] + hold);
+    const next = Math.max(at[at.length - 1] + hold, pausedUntil - Date.now());
+    later(() => playScene((index + 1) % scenes.length), next);
   }
 
   function start() {
-    clear();
     story.classList.add("is-playing");
     playScene(0);
   }
@@ -179,9 +187,14 @@ tabs.forEach((tab, i) => {
     story.classList.remove("is-playing");
     scenes.forEach((scene) => scene.classList.remove("is-active"));
     $$(".row", story).forEach((row) => row.classList.remove("is-lit"));
-    scenarioText.textContent = names[1];
-    scenario.classList.add("is-with");
+    markSwitch(1); // the paused view shows "With"
   }
+
+  switchButtons.forEach((button) => button.addEventListener("click", () => {
+    if (!story.classList.contains("is-playing")) return;
+    pausedUntil = Date.now() + pauseAfterClick;
+    playScene(Number(button.dataset.scene));
+  }));
 
   let visible = false;
   const sync = () => {
