@@ -54,7 +54,7 @@
       <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Open source <span aria-hidden="true">·</span> Python <span aria-hidden="true">·</span> Launching soon</p>
 
       <div class="hero__copy">
-        <h1 id="hero-title">Make agent actions happen <span class="h1-accent">exactly once.</span></h1>
+        <h1 id="hero-title">Make agent actions happen exactly <span class="h1-accent">once.</span></h1>
         <p class="lede">Your agent clicks save. The request times out. Did it happen? Oncer checks before it retries, so nothing is done twice or lost.</p>
         <div class="hero__row" data-slot="hero">
           <div class="actions">
@@ -71,7 +71,10 @@
               <button class="seg__btn" role="tab" id="tab-story" aria-controls="panel-story" aria-selected="true">What happens</button>
               <button class="seg__btn" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Code</button>
             </div>
-            <span class="scenario" data-scenario aria-hidden="true"><span class="scenario__dot"></span><span class="scenario__text">Without Oncer</span></span>
+            <div class="seg seg--switch" role="group" aria-label="Scenario" data-switch>
+              <button class="seg__btn" type="button" data-scene="0" aria-pressed="true" aria-label="Without Oncer"><span class="switch__dot" aria-hidden="true"></span>Without</button>
+              <button class="seg__btn" type="button" data-scene="1" aria-pressed="false" aria-label="With Oncer"><span class="switch__dot" aria-hidden="true"></span>With</button>
+            </div>
             <button class="copy copy--text demo__copy" type="button" data-copy="code-example" aria-label="Copy code example">
               <svg class="copy__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
               <svg class="copy__done" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3.5 8.5 3 3 6-7"/></svg>
@@ -83,7 +86,7 @@
             <div class="panel is-active" role="tabpanel" id="panel-story" aria-labelledby="tab-story" tabindex="0">
               <div class="story" data-story>
                 <section class="scene scene--without" aria-label="Without Oncer: the agent retries after a timeout and creates a duplicate booking.">
-                  <p class="scene__label"><span class="scenario__dot" aria-hidden="true"></span>Without Oncer</p>
+                  <p class="scene__label"><span class="switch__dot" aria-hidden="true"></span>Without Oncer</p>
                   <div class="call"><code><span class="f">create_booking</span>(<span class="call__args">guest=<span class="s">"ana@acme.com"</span></span><span class="call__short">…</span>)</code></div>
                   <ol class="rows">
                     <li class="row" data-tone="blue"><span class="tag">IN_FLIGHT</span><span class="msg">calling booking system…</span></li>
@@ -94,7 +97,7 @@
                   </ol>
                 </section>
                 <section class="scene scene--with" aria-label="With Oncer: after the timeout, Oncer finds the booking already exists and commits it once, without retrying.">
-                  <p class="scene__label"><span class="scenario__dot" aria-hidden="true"></span>With Oncer</p>
+                  <p class="scene__label"><span class="switch__dot" aria-hidden="true"></span>With Oncer</p>
                   <div class="call"><code><span class="f">create_booking</span>(<span class="call__args">guest=<span class="s">"ana@acme.com"</span></span><span class="call__short">…</span>)</code></div>
                   <ol class="rows">
                     <li class="row" data-tone="blue"><span class="tag">IN_FLIGHT</span><span class="msg">calling booking system…</span></li>

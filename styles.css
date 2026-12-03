@@ -181,21 +181,27 @@ code, pre { font-family: var(--mono); }
 .nav__right { display: flex; align-items: center; gap: 4px; margin-right: -10px; }
 
 /* Hero. Centred in the space between nav and footer, so the footer sits at the bottom. */
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+main { flex: 1; }
+@media (min-width: 960px) and (min-height: 800px) {
+  main { display: flex; flex-direction: column; justify-content: center; }
+}
+/* Short screens: normal top padding, no centring, so nothing overlaps. */
+@media (min-width: 960px) and (max-height: 799px) {
+  .hero { padding-top: 32px; padding-bottom: 48px; }
 }
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  padding: clamp(16px, 3vh, 40px) 0 clamp(24px, 9vh, 96px); /* sits a little above centre */
+  padding: 32px 0 40px;
 }
 .hero__visual { margin-top: 16px; }
 @media (min-width: 960px) {
   .hero {
+    /* Centred between nav and footer; the extra bottom padding lifts it to the
+       optical centre, ~45% of the viewport height. */
+    padding-top: 24px;
+    padding-bottom: calc(24px + 10vh);
     grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
     grid-template-areas: "pill ." "copy visual";
     column-gap: 48px;
@@ -232,14 +238,14 @@ main {
 
 h1 {
   margin: 0;
-  font-size: clamp(40px, 8.5vw, 56px);
+  font-size: clamp(34px, 9.6vw, 56px);
   font-weight: 650;
   line-height: 1.02;
   letter-spacing: -0.038em;
   text-wrap: balance;
 }
 .h1-accent {
-  background: linear-gradient(90deg, var(--text) 10%, var(--accent-ink) 100%);
+  background: linear-gradient(90deg, var(--text) 0%, var(--accent-ink) 80%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-box-decoration-break: clone;
@@ -247,7 +253,7 @@ h1 {
   color: transparent;
 }
 @media (prefers-color-scheme: dark) {
-  .h1-accent { background-image: linear-gradient(90deg, var(--text) 10%, var(--accent) 100%); }
+  .h1-accent { background-image: linear-gradient(90deg, var(--text) 0%, var(--accent) 80%); }
 }
 
 .lede {
@@ -378,27 +384,27 @@ h1 {
   transition: background-color .15s, color .15s, box-shadow .15s;
 }
 .seg__btn:hover { color: var(--text); }
-.seg__btn[aria-selected="true"] {
+.seg__btn[aria-selected="true"],
+.seg__btn[aria-pressed="true"] {
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border);
 }
 
-.scenario {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-left: auto;
-  padding-right: 8px;
-  color: var(--muted);
-  font: 500 12.5px var(--sans);
-  transition: opacity .3s;
+.seg--switch { margin-left: auto; }
+.seg--switch .seg__btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 9px; }
+.switch__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background-color .3s;
 }
-.scenario__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-fg); transition: background-color .3s; }
-.scenario.is-with .scenario__dot, .scene--with .scenario__dot { background: var(--accent); }
+.seg__btn[data-scene="0"][aria-pressed="true"] .switch__dot, .scene--without .switch__dot { background: var(--red-fg); }
+.seg__btn[data-scene="1"][aria-pressed="true"] .switch__dot, .scene--with .switch__dot { background: var(--accent); }
 .demo__copy { display: none; margin-left: auto; height: 32px; border-radius: 6px; font: 13px var(--sans); }
 .demo.is-code .demo__copy { display: inline-flex; }
-.demo.is-code .scenario { display: none; }
+.demo.is-code .seg--switch { display: none; }
 
 /* Panels share one grid cell, so switching tabs never changes the card height. */
 .demo__body { display: grid; }
@@ -459,27 +465,17 @@ html.motion .story.is-playing .row--final { background-color: transparent; }
 html.motion .story.is-playing .row.is-lit { opacity: 1; }
 html.motion .story.is-playing .row--final.is-lit { background-color: color-mix(in srgb, var(--bg-c) 70%, transparent); }
 
-/* Static mode (no JS or reduced motion): both final states side by side. */
-html:not(.motion) .scenario { display: none; }
-html:not(.motion) .story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html:not(.motion) .scene { grid-area: auto; padding-inline: 6px; }
-html:not(.motion) .scene + .scene { border-left: 1px solid var(--border); }
+/* Static mode (no JS or reduced motion): both final states stacked, Without above With. */
+html:not(.motion) .seg--switch { display: none; }
+html:not(.motion) .scene { grid-area: auto; }
+html:not(.motion) .scene + .scene { border-top: 1px solid var(--border); }
 html:not(.motion) .scene__label {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 0 8px 6px;
+  margin: 0 8px 8px;
   color: var(--muted);
   font: 500 12.5px var(--sans);
-}
-html:not(.motion) .call { font-size: 12px; }
-html:not(.motion) .call__args { display: none; }
-html:not(.motion) .call__short { display: inline; }
-html:not(.motion) .row { grid-template-columns: minmax(0, 1fr); row-gap: 3px; padding-block: 5px; }
-html:not(.motion) .msg { white-space: normal; line-height: 1.35; font-size: 12px; }
-@media (max-width: 520px) {
-  html:not(.motion) .story { grid-template-columns: minmax(0, 1fr); }
-  html:not(.motion) .scene + .scene { border-left: 0; border-top: 1px solid var(--border); }
 }
 
 /* Code panel */
@@ -506,20 +502,22 @@ html:not(.motion) .msg { white-space: normal; line-height: 1.35; font-size: 12px
   .seg__btn { padding: 0 9px; }
 }
 
-/* Early access modal. Kept light in both themes so the Tally form stays readable. */
+/* Request access modal: dark in both site themes, emerald accent (the Tally form theme is dark to match). */
 .modal {
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   padding: 24px 24px 12px;
-  border: 1px solid #e7e7e7;
+  border: 1px solid transparent;
   border-radius: 14px;
-  background: #ffffff;
-  color: #0a0a0a;
-  color-scheme: light;
-  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.35);
+  background:
+    linear-gradient(#111111, #111111) padding-box,
+    linear-gradient(150deg, rgba(52, 211, 153, 0.7) 0%, #262626 45%, #1f1f1f 100%) border-box;
+  color: #ededed;
+  color-scheme: dark;
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.6), 0 0 80px -20px rgba(52, 211, 153, 0.25);
 }
 .modal::backdrop {
-  background: rgba(10, 10, 10, 0.45);
+  background: rgba(5, 5, 5, 0.6);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -535,21 +533,22 @@ html:not(.motion) .msg { white-space: normal; line-height: 1.35; font-size: 12px
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #525252;
+  color: #a3a3a3;
   cursor: pointer;
 }
-.modal__close:hover { background: #f5f5f5; color: #0a0a0a; }
-.modal :focus-visible { outline-color: #0a0a0a; }
-.modal__sub { margin: 6px 0 12px; color: #525252; font-size: 14.5px; }
-/* Tally pads its fields ~8px; pull the iframe out so they line up with the heading. */
+.modal__close:hover { background: #1c1c1c; color: #ededed; }
+.modal :focus-visible { outline-color: #34d399; }
+.modal__sub { margin: 6px 0 12px; color: #a3a3a3; font-size: 14.5px; }
+/* Tally pads its fields ~8px; pull the iframe out so they line up with the heading.
+   The iframe keeps a light color-scheme, matching Tally's page, so its background stays transparent. */
 .modal__form { margin-inline: -8px; }
-.modal__form iframe { display: block; width: 100%; border: 0; }
+.modal__form iframe { display: block; width: 100%; border: 0; color-scheme: light; }
 .modal__thanks { margin: 4px 0 16px; }
 .modal__thanks p { margin: 0 0 10px; }
 .modal__thanks-title { padding-right: 32px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-.modal__thanks-text { color: #525252; font-size: 15px; }
-.modal__thanks a { color: #0a0a0a; text-underline-offset: 3px; }
-.modal__thanks a:hover { color: #047857; }
+.modal__thanks-text { color: #a3a3a3; font-size: 15px; }
+.modal__thanks a { color: #ededed; text-decoration-color: #34d399; text-underline-offset: 3px; }
+.modal__thanks a:hover { color: #34d399; }
 html:has(.modal[open]) { overflow: hidden; }
 
 /* Footer */
