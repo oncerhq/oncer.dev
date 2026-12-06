@@ -302,14 +302,25 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // The section's height depends on the pinned block's height.
   new ResizeObserver(() => how.style.setProperty("--pin-h", `${pin.offsetHeight}px`)).observe(pin);
 
-  let active = -1, queued = false, listening = false, visible = false;
+  let active = -1, queued = false, listening = false, visible = false, gliding = false;
   function set(n, play) {
     if (n === active) return;
     active = n;
     steps.forEach((s, i) => s.classList.toggle("is-active", i === n));
     panel.dataset.step = String(n + 1);
+    if (gliding) return; // arriving by the link: the step stays finished until arrival
+    panel.classList.remove("is-fast");
     if (play && motionOK.matches) startAnim(panel);
   }
+  // "See how it works": while the page glides here, the panel shows its finished state;
+  // on arrival the active step plays compressed (everything in within 0.6s).
+  document.addEventListener("how:glide", () => { gliding = true; finishAnim(panel); });
+  document.addEventListener("how:arrive", () => {
+    gliding = false;
+    if (!pinned.matches || !motionOK.matches) return;
+    panel.classList.add("is-fast");
+    startAnim(panel);
+  });
   function update() {
     queued = false;
     const rect = how.getBoundingClientRect();
@@ -333,7 +344,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     listen(visible && pinned.matches);
-    if (!visible) finishAnim(panel); // nothing runs off-screen
+    if (!visible) { finishAnim(panel); panel.classList.remove("is-fast"); } // nothing runs off-screen
   }).observe(how);
   pinned.addEventListener("change", () => listen(visible && pinned.matches));
   set(0, false);
@@ -481,8 +492,19 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   if (how && target) how.addEventListener("click", (e) => {
     e.preventDefault();
     // #how's scroll-margin-top clears the sticky top bar; Lenis and the browser both honour it.
-    if (smooth.lenis) smooth.lenis.scrollTo(target);
-    else {
+    // Everything between here and the landing screen is shown in its final state first,
+    // so the glide never passes blank space; the How section holds step 1 still until
+    // arrival, then plays it compressed.
+    const landing = target.getBoundingClientRect().top + window.scrollY + window.innerHeight;
+    $$(".rv").forEach((el) => { if (el.getBoundingClientRect().top + window.scrollY < landing) el.classList.remove("rv"); });
+    if (smooth.lenis) {
+      document.dispatchEvent(new CustomEvent("how:glide"));
+      smooth.lenis.scrollTo(target, {
+        duration: 0.9,
+        easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic: fast start, gentle stop
+        onComplete: () => document.dispatchEvent(new CustomEvent("how:arrive")),
+      });
+    } else {
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }

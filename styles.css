@@ -1450,3 +1450,10 @@ html.lenis { scroll-behavior: auto; }
 .how__panel[data-step="2"] .st:not(.st-2) .a,
 .how__panel[data-step="3"] .st:not(.st-3) .a,
 .how__panel[data-step="4"] .st:not(.st-4) .a { animation: none !important; }
+
+/* How panel, compressed play after "See how it works": the step's own timing at 15%,
+   each part 0.3s, so all of it is in within ~0.6s of arrival. */
+html.motion .how__panel.is-fast.is-armed .a {
+  animation-duration: .3s;
+  animation-delay: calc(var(--d, 0s) * .15);
+}
