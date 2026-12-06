@@ -2,7 +2,7 @@
 // Launch config. Everything that should change at launch lives here.
 //
 // - TALLY_FORM_URL: your Tally share link, e.g. "https://tally.so/r/abc123".
-//   While empty, "Request access" falls back to its mailto: link.
+//   "Talk to us" opens it in a modal; while empty, the button is a plain link.
 // - LAUNCHED: set to true to show the GitHub links (nav, footer) and the
 //   `pip install` snippet. While false, nothing links to GitHub or PyPI.
 // ---------------------------------------------------------------------------
@@ -26,10 +26,7 @@ if (CONFIG.LAUNCHED) {
   $('[data-slot="hero"]').insertAdjacentHTML("afterbegin",
     `<div class="install"><code><span class="install__prompt" aria-hidden="true">$</span> <span id="install-cmd">${CONFIG.INSTALL_COMMAND}</span></code>` +
     `<button class="copy" type="button" data-copy="install-cmd" aria-label="Copy install command">${copyIcons}</button></div>`);
-  $('[data-slot="footer"]').innerHTML =
-    `© 2026 Oncer <span aria-hidden="true">·</span> <a href="${CONFIG.GITHUB_URL}">GitHub</a> <span aria-hidden="true">·</span> ` +
-    `<a href="mailto:jay@oncer.dev">jay@oncer.dev</a> <span aria-hidden="true">·</span> ` +
-    `<a href="${CONFIG.GITHUB_URL}/blob/main/LICENSE">Apache-2.0</a>`;
+  $('[data-slot="footer"]').insertAdjacentHTML("afterbegin", `<a href="${CONFIG.GITHUB_URL}">GitHub</a>`);
 }
 
 // --- Copy buttons -------------------------------------------------------------
@@ -56,41 +53,48 @@ document.addEventListener("click", async (event) => {
   }, 1600);
 });
 
-// --- Early access modal (Tally) ---------------------------------------------
+// --- "Talk to us" modal (Tally) -----------------------------------------------
 (() => {
-  const dialog = $("#early-access");
+  const dialog = $("#talk");
   const embedUrl = tallyEmbedUrl(CONFIG.TALLY_FORM_URL);
-  if (!dialog || !embedUrl || typeof dialog.showModal !== "function") return; // keep mailto: fallback
+  if (!dialog || !embedUrl || typeof dialog.showModal !== "function") return; // keep the plain link
 
   const slot = $("[data-form-slot]", dialog);
+  const receipt = $("[data-receipt]");
+  const setReceipt = (state) => {
+    if (!receipt || receipt.dataset.state === "committed") return;
+    receipt.dataset.state = state;
+    $$(".rc", receipt).forEach((chip) => chip.setAttribute("aria-hidden", String(!chip.classList.contains(`rc--${state}`))));
+  };
+  dialog.addEventListener("close", () => setReceipt("pending"));
   const thanks = $("[data-thanks]", dialog);
 
   function open(event) {
     event.preventDefault();
-    const fallback = event.currentTarget.href; // mailto:jay@oncer.dev?subject=Oncer%20early%20access
     if (!slot.firstChild) {
       // Created on first open, so nothing loads from Tally until someone asks for the form.
       // Tally's embed script sizes the iframe to the form.
       const frame = document.createElement("iframe");
       frame.dataset.tallySrc = embedUrl;
-      frame.title = "Request access form";
+      frame.title = "Talk to us form";
       frame.height = "380";
       slot.append(frame);
       const script = document.createElement("script");
       script.src = "https://tally.so/widgets/embed.js";
       script.onload = () => window.Tally ? window.Tally.loadEmbeds() : (frame.src = embedUrl);
-      // If Tally's script can't load (blocked or offline), use the link's mailto: instead.
+      // If Tally's script can't load (blocked or offline), email instead.
       script.onerror = () => {
         dialog.close();
         slot.replaceChildren();
-        window.location.href = fallback;
+        window.location.href = "mailto:jay@oncer.dev";
       };
       document.head.append(script);
     }
     dialog.showModal();
+    setReceipt("inflight");
   }
 
-  $$("[data-early-access]").forEach((link) => link.addEventListener("click", open));
+  $$("[data-talk]").forEach((link) => link.addEventListener("click", open));
   $("[data-close]", dialog).addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close(); // click on the backdrop
@@ -105,6 +109,7 @@ document.addEventListener("click", async (event) => {
     }
     if (!data || typeof data.event !== "string") return;
     if (data.event === "Tally.FormSubmitted") {
+      setReceipt("committed");
       slot.hidden = true;
       $(".modal__sub", dialog).hidden = true;
       $("#modal-title", dialog).hidden = true;
@@ -121,95 +126,275 @@ document.addEventListener("click", async (event) => {
   }
 })();
 
-// --- Demo card: tabs ("What happens" / "Code") ---------------------------------
-const demo = $("[data-demo]");
-const tabs = $$('[role="tab"]', demo);
-let onTabChange = () => {};
-
-function selectTab(tab, focus) {
-  tabs.forEach((t) => {
-    const selected = t === tab;
-    t.setAttribute("aria-selected", String(selected));
-    t.tabIndex = selected ? 0 : -1;
-    document.getElementById(t.getAttribute("aria-controls")).classList.toggle("is-active", selected);
-  });
-  demo.classList.toggle("is-code", tab.id === "tab-code");
-  if (focus) tab.focus();
-  onTabChange();
+// --- Animations: final state first ---------------------------------------------------
+// The markup is always the finished state, so nothing is ever blank. Motion starts
+// only once an IntersectionObserver says it is on screen: start() jumps every .a
+// element to its first frame and runs it in the same frame. Going back to the
+// finished state is just removing the classes. Reduced motion: never started.
+const motionOK = window.matchMedia("(prefers-reduced-motion: no-preference)");
+function startAnim(el) {
+  el.classList.remove("is-armed", "is-playing");
+  void el.offsetWidth; // restart every CSS animation from its first frame
+  el.classList.add("is-armed", "is-playing");
 }
-tabs.forEach((tab, i) => {
-  tab.addEventListener("click", () => selectTab(tab));
-  tab.addEventListener("keydown", (event) => {
-    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    selectTab(tabs[(next + tabs.length) % tabs.length], true);
-  });
-});
+function finishAnim(el) { el.classList.remove("is-armed", "is-playing"); }
+// "On screen": at least half of it, or most of the screen if it is taller.
+const enoughInView = (entry) => entry.isIntersecting && entry.intersectionRect.height >=
+  Math.min(entry.boundingClientRect.height * 0.5, window.innerHeight * 0.6) - 1;
+const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 
-// --- Story: "Without Oncer", then "With Oncer", on a loop -----------------------
-// Steps are pre-rendered dimmed and light up in sequence; the final state holds 2.5s.
-// The Without | With switch jumps to a sequence and pauses the loop for 10s.
-// Without JS, or with reduced motion, both final states show stacked, no animation.
+// --- Hero mock: without Oncer, then with, on a loop -----------------------------------
+// Plays while at least half of the demo is on screen: Without (run, hold 2s), then
+// With (run, hold 3s), then again. Pauses on mouse hover and in a hidden tab. After
+// 1s fully out of view it goes back to the finished "With" state. The toggle shows
+// a scene (and plays it, with motion).
 (() => {
-  const story = $("[data-story]");
-  const switchButtons = $$("[data-switch] [data-scene]");
-  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-  const scenes = $$(".scene", story);
-  const at = [250, 950, 1950, 2850, 3750]; // when each of the 5 steps lights up (ms)
-  const hold = 2500;                        // after the final step (DUPLICATE / COMMITTED)
-  const pauseAfterClick = 10000;
-  let timers = [];
-  let pausedUntil = 0;
-
-  const clear = () => { timers.forEach(clearTimeout); timers = []; };
-  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-  const markSwitch = (index) =>
-    switchButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-
-  function playScene(index) {
-    clear();
-    const rows = $$(".row", scenes[index]);
-    rows.forEach((row) => row.classList.remove("is-lit"));
-    scenes.forEach((scene, i) => scene.classList.toggle("is-active", i === index));
-    markSwitch(index);
-    rows.forEach((row, i) => later(() => row.classList.add("is-lit"), at[i]));
-    const next = Math.max(at[at.length - 1] + hold, pausedUntil - Date.now());
-    later(() => playScene((index + 1) % scenes.length), next);
-  }
-
-  function start() {
-    story.classList.add("is-playing");
-    playScene(0);
-  }
-  function stop() {
-    clear();
-    story.classList.remove("is-playing");
-    scenes.forEach((scene) => scene.classList.remove("is-active"));
-    $$(".row", story).forEach((row) => row.classList.remove("is-lit"));
-    markSwitch(1); // the paused view shows "With"
-  }
-
-  switchButtons.forEach((button) => button.addEventListener("click", () => {
-    if (!story.classList.contains("is-playing")) return;
-    pausedUntil = Date.now() + pauseAfterClick;
-    playScene(Number(button.dataset.scene));
-  }));
-
-  let visible = false;
-  const sync = () => {
-    const run = motion.matches && visible && !document.hidden && !demo.classList.contains("is-code");
-    run ? start() : stop();
+  const mock = $('[data-anim="hero"]');
+  if (!mock) return;
+  const buttons = $$("[data-scene-btn]", mock);
+  const scenes = {
+    without: { run: 4300, hold: 2000, next: "with" },
+    with: { run: 5400, hold: 3000, next: "without" },
   };
-  onTabChange = sync;
+  let scene = "with", next = "without", started = false;
+  let elapsed = 0, since = 0, running = false, timer = 0, outTimer = 0;
+  let inView = false, hovered = false, firstHold = 2400;
+
+  function setScene(name) {
+    scene = name;
+    mock.dataset.scene = name;
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sceneBtn === name)));
+  }
+  function pause() {
+    clearTimeout(timer);
+    if (!running) return;
+    elapsed += performance.now() - since;
+    running = false;
+    mock.classList.remove("is-playing"); // CSS animations hold where they are
+  }
+  function stop(show) { // back to a finished state
+    pause();
+    finishAnim(mock);
+    started = false;
+    elapsed = 0;
+    setScene(show);
+  }
+  function run() {
+    if (firstHold) { // the page has just loaded: show the finished demo first
+      running = true;
+      since = performance.now();
+      timer = setTimeout(() => { firstHold = 0; running = false; sync(); }, firstHold);
+      return;
+    }
+    if (!started) { setScene(next); startAnim(mock); started = true; elapsed = 0; }
+    else mock.classList.add("is-playing");
+    running = true;
+    since = performance.now();
+    const { run: length, hold } = scenes[scene];
+    timer = setTimeout(() => { next = scenes[scene].next; stop(scene); sync(); }, length + hold - elapsed);
+  }
+  const shouldRun = () => motionOK.matches && inView && !document.hidden && !hovered;
+  function sync() {
+    if (!shouldRun()) pause();
+    else if (!running) run();
+  }
+
   new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting === visible) return;
-    visible = entry.isIntersecting;
+    inView = enoughInView(entry);
+    clearTimeout(outTimer);
+    if (!entry.isIntersecting && motionOK.matches) {
+      pause();
+      outTimer = setTimeout(() => { next = "without"; stop("with"); }, 1000);
+    }
     sync();
-  }).observe(story);
+  }, { threshold: steps21 }).observe(mock);
+
   document.addEventListener("visibilitychange", sync);
-  motion.addEventListener("change", () => {
-    document.documentElement.classList.toggle("motion", motion.matches);
+  mock.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hovered = true; sync(); } });
+  mock.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovered = false; sync(); } });
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    const name = button.dataset.sceneBtn;
+    stop(name);
+    next = name;
+    hovered = false; // the pointer is on the toggle: play what was asked for
     sync();
+  }));
+  motionOK.addEventListener("change", () => { next = "without"; stop("with"); sync(); });
+})();
+
+// --- How Oncer finds out ---------------------------------------------------------------
+// Pinned (desktop-sized screen, motion; the same query as the CSS): the pinned
+// block is as tall as its content; the section adds ~2 screens of scroll. The
+// progress through it picks the step, in both directions, and fills the line under
+// the active step. Each step change replays the panel for that step. The scroll
+// listener only runs while the section is on screen, once per frame.
+// Stacked (mobile, reduced motion): a copy of the panel sits under each step, in
+// that step's finished state; each plays once as it comes into view.
+(() => {
+  const how = $("[data-how]");
+  if (!how) return;
+  const pin = $(".how__pin", how);
+  const steps = $$("[data-how-step]", how);
+  const bars = steps.map((s) => $(".how__bar i", s));
+  const panel = $(".how__panel", how);
+  const pinned = window.matchMedia("(min-width: 960px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)");
+
+  steps.forEach((step, i) => {
+    const copy = panel.cloneNode(true);
+    copy.classList.remove("how__panel");
+    copy.dataset.step = String(i + 1);
+    copy.dataset.anim = "once";
+    step.append(copy);
+  });
+
+  // The section's height depends on the pinned block's height.
+  new ResizeObserver(() => how.style.setProperty("--pin-h", `${pin.offsetHeight}px`)).observe(pin);
+
+  let active = -1, queued = false, listening = false, visible = false;
+  function set(n, play) {
+    if (n === active) return;
+    active = n;
+    steps.forEach((s, i) => s.classList.toggle("is-active", i === n));
+    panel.dataset.step = String(n + 1);
+    if (play && motionOK.matches) startAnim(panel);
+  }
+  function update() {
+    queued = false;
+    const rect = how.getBoundingClientRect();
+    const cs = getComputedStyle(how);
+    const padTop = parseFloat(cs.paddingTop), padBottom = parseFloat(cs.paddingBottom);
+    const moved = pin.getBoundingClientRect().top - rect.top - padTop; // how far the pinned block has travelled
+    const range = rect.height - padTop - padBottom - pin.offsetHeight;
+    const p = range > 0 ? Math.min(1, Math.max(0, moved / range)) : 0;
+    const n = Math.min(steps.length - 1, Math.floor(p * steps.length));
+    set(n, true);
+    bars[n].style.transform = `scaleX(${Math.min(1, p * steps.length - n)})`;
+  }
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  function listen(on) {
+    if (on === listening) return;
+    listening = on;
+    window[on ? "addEventListener" : "removeEventListener"]("scroll", onScroll, { passive: true });
+    window[on ? "addEventListener" : "removeEventListener"]("resize", onScroll);
+    if (on) { active = -1; update(); }
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    listen(visible && pinned.matches);
+    if (!visible) finishAnim(panel); // nothing runs off-screen
+  }).observe(how);
+  pinned.addEventListener("change", () => listen(visible && pinned.matches));
+  set(0, false);
+})();
+
+// --- The ledger rail ---------------------------------------------------------------------
+// Each section's label is a ledger entry: PENDING until its section is on screen, then
+// IN_FLIGHT (the dot pulses only while it is on screen), then COMMITTED once the section
+// has mostly been scrolled past. It never goes back. On desktop a 1px line joins the
+// entries, from the first label down to the receipt card.
+(() => {
+  const main = $("#main");
+  const rail = $(".rail", main);
+  const entries = $$("[data-rail]").map((label) => ({ label, section: label.closest("section") }));
+  const receipt = $("[data-receipt]");
+  if (!entries.length) return;
+
+  function place() {
+    if (!rail || !receipt) return;
+    const base = main.getBoundingClientRect().top;
+    const first = entries[0].label.getBoundingClientRect();
+    const top = first.top + first.height / 2 - base;
+    const end = receipt.getBoundingClientRect().top - base;
+    main.style.setProperty("--rail-top", `${Math.round(top)}px`);
+    main.style.setProperty("--rail-h", `${Math.max(0, Math.round(end - top))}px`);
+  }
+
+  let queued = false;
+  function update() {
+    queued = false;
+    const vh = window.innerHeight;
+    for (const { label, section } of entries) {
+      const r = section.getBoundingClientRect();
+      const onScreen = r.top < vh * 0.6 && r.bottom > vh * 0.4;
+      label.toggleAttribute("data-live", onScreen);
+      if (label.dataset.state === "committed") continue;
+      if (r.bottom < vh * 0.45) label.dataset.state = "committed";
+      else if (onScreen) label.dataset.state = "inflight";
+    }
+  }
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => { place(); onScroll(); });
+  new ResizeObserver(() => { place(); onScroll(); }).observe(main);
+  place();
+  update();
+})();
+
+// --- Reveal on scroll -----------------------------------------------------------------
+// Each section's parts arrive once, 60ms apart, when ~20% of them is on screen: a short
+// rise with a blur that clears. Only what starts below the fold is hidden, and only
+// with motion allowed, so nothing on screen is ever blank.
+(() => {
+  if (!motionOK.matches || !("IntersectionObserver" in window)) return;
+  const parts = $$("main > .section").flatMap((section) =>
+    $$(":scope > .rl, :scope > h2, :scope > .duo > *, :scope > .study, :scope > .vs > *, :scope > .bench > *, :scope > .tiles > *, :scope > .close > *, .how__left > .rl, .how__left > h2, .how__steps, .how__pin > .how__stage", section));
+  const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
+  below.forEach((el) => el.classList.add("rv"));
+  const io = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+      .forEach((entry, i) => {
+        const el = entry.target;
+        io.unobserve(el);
+        el.style.setProperty("--rv-d", `${i * 60}ms`);
+        el.classList.add("rv-in");
+        void el.offsetWidth;
+        el.classList.remove("rv");
+      });
+  }, { threshold: 0.2 });
+  below.forEach((el) => io.observe(el));
+})();
+
+// --- Play once on view -------------------------------------------------------------------
+// [data-anim="once"]: plays when on screen and holds the end; after 1s fully out of
+// view it goes back to the finished state, so it plays again next time.
+// [data-count] numbers count up while it plays.
+(() => {
+  // cubic-bezier(0.22, 1, 0.36, 1), the page's one easing, for the count-up.
+  const ease = (x) => {
+    let lo = 0, hi = 1, u = x;
+    for (let i = 0; i < 24; i++) {
+      u = (lo + hi) / 2;
+      const bx = 3 * u * (1 - u) ** 2 * 0.22 + 3 * u ** 2 * (1 - u) * 0.36 + u ** 3;
+      if (bx < x) lo = u; else hi = u;
+    }
+    return 3 * u * (1 - u) ** 2 + 3 * u ** 2 * (1 - u) + u ** 3;
+  };
+  function countUp(el) {
+    $$("[data-count]", el).forEach((n) => {
+      const end = Number(n.dataset.count), start = performance.now(), length = 900;
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / length);
+        n.textContent = String(Math.round(end * ease(t)));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      n.textContent = "0";
+      requestAnimationFrame(tick);
+    });
+  }
+  $$('[data-anim="once"]').forEach((el) => {
+    let played = false, outTimer = 0;
+    new IntersectionObserver(([entry]) => {
+      clearTimeout(outTimer);
+      if (!motionOK.matches) return;
+      if (!played && enoughInView(entry)) {
+        played = true;
+        startAnim(el);
+        countUp(el);
+      } else if (played && !entry.isIntersecting) {
+        outTimer = setTimeout(() => { played = false; finishAnim(el); }, 1000);
+      }
+    }, { threshold: steps21 }).observe(el);
   });
 })();
+
