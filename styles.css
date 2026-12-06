@@ -570,7 +570,7 @@ html.motion .is-armed.is-playing .a { animation-play-state: running; }
 }
 @media (max-width: 520px) { .surface { padding: 20px; } }
 
-/* A timeout isn't a no: two cards, then the study in one quiet line. */
+/* An unclear result isn't a no: two cards. */
 .duo { display: grid; gap: 16px; align-items: stretch; }
 @media (min-width: 760px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
 .pcard { display: flex; flex-direction: column; }
@@ -614,10 +614,6 @@ html.motion .is-armed.is-playing .a { animation-play-state: running; }
 }
 .soft-bubble__ok { color: var(--green-fg); }
 .empty-line { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--faint); font-size: 14px; }
-.study { margin: 28px 0 0; max-width: 46em; color: var(--muted); font-size: 15px; line-height: 1.6; }
-.study strong { color: var(--text); font-weight: 500; }
-.study a { color: var(--text); text-decoration: none; white-space: nowrap; }
-.study a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------------------------------------------------------------------------
    How Oncer finds out. Mobile, reduced motion and no JS: the four steps one
@@ -1200,9 +1196,6 @@ h1 { font-size: 42px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03
 .soft-bubble { background: var(--paper-2); color: var(--ink); font-size: 15px; }
 .soft-bubble__ok { color: var(--committed); }
 .empty-line { border-top: 0; border-bottom: 1px solid var(--rule); color: var(--faint); font: 13px var(--mono); }
-.study { max-width: 60ch; color: var(--ink-2); font-size: 15px; }
-.study strong { color: var(--ink); font-weight: 600; }
-.study a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
 
 /* How Oncer finds out: ruled steps on paper, the dark panel beside them. */
 .how__step, .how__step:last-child { border-color: var(--rule); }
