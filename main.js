@@ -61,6 +61,13 @@ document.addEventListener("click", async (event) => {
 const smooth = (() => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let lenis = null;
+  // A refresh always opens at the hero: the browser doesn't restore the old scroll position.
+  // A URL opened with a hash on purpose (a shared oncer.dev/#how link) still lands on it.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const id = decodeURIComponent(location.hash.slice(1));
+  const anchor = id && document.getElementById(id);
+  if (anchor) anchor.scrollIntoView({ block: "start" });
+  else window.scrollTo(0, 0);
   function create() {
     if (lenis || reduce.matches || typeof window.Lenis !== "function") return;
     lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false, autoRaf: true });
@@ -508,6 +515,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
-    history.replaceState(null, "", "#how");
+    // No #how in the URL, so a refresh after the glide opens at the hero again.
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   });
 })();
