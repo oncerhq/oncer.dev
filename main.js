@@ -358,18 +358,28 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 })();
 
 // --- The ledger rail ---------------------------------------------------------------------
-// Each section's label is a ledger entry: PENDING until its section is on screen, then
-// IN_FLIGHT (the dot pulses only while it is on screen), then COMMITTED once the section
-// has mostly been scrolled past. It never goes back. On desktop a 1px line joins the
-// entries, from the first label down to the receipt card.
+// Each section's label is a ledger entry. Its state follows the reader:
+//   PENDING    the section isn't being read yet
+//   IN_FLIGHT  the section is being read: its heading has risen above 65% of the
+//              viewport; only one at a time (the first such section not yet committed)
+//   COMMITTED  the section's bottom has passed 35% of the viewport
+// Scrolling back up reverses it. Every change is meant to be seen: a label that comes into
+// view starts as PENDING, and a label holds each state for at least 700ms before it moves
+// on (the tags crossfade over 300ms). A label that fades in on scroll counts as in view
+// only once its fade has ended, so its PENDING is seen for the full 700ms too. On desktop the labels are sticky in the margin, so
+// they stay on screen while their section is read; a 1px line joins them, from the hero
+// down to the receipt card.
 (() => {
   const main = $("#main");
   const rail = $(".rail", main);
-  const entries = $$("[data-rail]").map((label) => ({ label, section: label.closest("section") }));
+  const nav = $(".nav");
+  const HOLD = 700;
+  const entries = $$("[data-rail]").map((label) => ({ label, section: label.closest("section"), visible: false, since: 0, timer: 0 }));
   const receipt = $("[data-receipt]");
   if (!entries.length) return;
 
   function place() {
+    if (nav) document.documentElement.style.setProperty("--nav-h", `${nav.offsetHeight}px`);
     if (!rail || !receipt) return;
     const base = main.getBoundingClientRect().top;
     const hero = $(".hero", main) || entries[0].label;
@@ -379,25 +389,60 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     main.style.setProperty("--rail-h", `${Math.max(0, Math.round(end - top))}px`);
   }
 
+  // Where each label should be, from scroll position alone.
+  function targets() {
+    const vh = window.innerHeight;
+    let reading = false;
+    return entries.map(({ section }) => {
+      const r = section.getBoundingClientRect();
+      const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      const onScreen = seen >= 0.3 * Math.min(r.height, vh);
+      const heading = $("h2", section);
+      const started = (heading || section).getBoundingClientRect().top < vh * 0.65;
+      if (r.bottom < vh * 0.35) return { state: "committed", onScreen };
+      if (started && !reading) { reading = true; return { state: "inflight", onScreen }; }
+      return { state: "pending", onScreen };
+    });
+  }
+
   let queued = false;
   function update() {
     queued = false;
-    const vh = window.innerHeight;
-    for (const { label, section } of entries) {
-      const r = section.getBoundingClientRect();
-      // ~30% of the section (or of the screen, if the section is taller) is visible
-      const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-      const onScreen = seen >= 0.3 * Math.min(r.height, vh);
-      label.toggleAttribute("data-live", onScreen);
-      if (label.dataset.state === "committed") continue;
-      if (r.bottom < vh * 0.45) label.dataset.state = "committed";
-      else if (onScreen) label.dataset.state = "inflight";
-    }
+    const now = performance.now();
+    const top = nav ? nav.offsetHeight : 0, vh = window.innerHeight;
+    targets().forEach((t, i) => {
+      const e = entries[i], { label } = e;
+      label.toggleAttribute("data-live", t.onScreen);
+      const r = label.getBoundingClientRect();
+      const visible = r.height > 0 && r.bottom > top && r.top < vh && !label.classList.contains("rv");
+      if (visible && !e.visible) {
+        // Coming into view: start from PENDING, shown without a fade. The hold starts once
+        // the label is fully on screen (after its fade-in, if it has one).
+        label.classList.add("rl--snap");
+        label.dataset.state = "pending";
+        e.since = Math.max(now, label.rvDone || 0);
+        void label.offsetWidth;
+        label.classList.remove("rl--snap");
+      }
+      e.visible = visible;
+      if (label.dataset.state === t.state) return;
+      if (!visible) { label.dataset.state = t.state; return; } // off screen: nothing to show
+      const wait = e.since + HOLD - now;
+      if (wait > 0) {
+        clearTimeout(e.timer);
+        e.timer = setTimeout(schedule, wait + 5);
+        return;
+      }
+      label.dataset.state = t.state;
+      e.since = now;
+      clearTimeout(e.timer);
+      e.timer = setTimeout(schedule, HOLD + 5); // re-check once this state has been held
+    });
   }
-  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", () => { place(); onScroll(); });
-  new ResizeObserver(() => { place(); onScroll(); }).observe(main);
+  const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", () => { place(); schedule(); });
+  new ResizeObserver(() => { place(); schedule(); }).observe(main);
   place();
   update();
 })();
@@ -410,7 +455,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Only on a page that is visible at load: a background tab shows everything in place.
   if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
   const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > .rl, .how__left > h2, .how__steps > li, .how__pin > .how__stage", section))];
+    $$(":scope > .rl, :scope > h2, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > h2, .how__steps > li, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {
@@ -420,6 +465,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
         const el = entry.target;
         io.unobserve(el);
         el.style.setProperty("--rv-d", `${i * 80}ms`);
+        el.rvDone = performance.now() + i * 80 + 500; // when its fade-in ends (the rail reads it)
         el.classList.add("rv-in");
         void el.offsetWidth;
         el.classList.remove("rv");

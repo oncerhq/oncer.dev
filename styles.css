@@ -1130,22 +1130,33 @@ h1 { font-size: 42px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03
 .rl__num::after { content: " ·"; color: var(--faint); }
 .rl + h2 { margin-top: 0; }
 .rl__chip { justify-items: start; }
-.rl__chip .tag { opacity: 0; transition: opacity .2s var(--ease); }
+.rl__chip .tag { opacity: 0; transition: opacity .3s var(--ease); }
+.rl.rl--snap .rl__chip .tag { transition: none; }
 .rl[data-state="pending"] [data-s="pending"],
 .rl[data-state="inflight"] [data-s="inflight"],
 .rl[data-state="committed"] [data-s="committed"] { opacity: 1; }
 @media (min-width: 1100px) {
+  /* Sticky in the margin within its own section: it stays below the top bar while
+     the section is read, and leaves with the section's end. Its box is only 21px tall
+     (the text overflows it) and the next element is pulled up by as much, so it takes
+     no space in the column; a sticky box stops at its section's content edge, so those
+     21px leave the chip ~16px clear of the section's end. */
   .rl {
-    position: absolute;
-    left: calc(-1 * var(--gutter));
+    position: sticky;
+    top: calc(var(--nav-h, 64px) + 24px);
+    z-index: 1;
+    box-sizing: border-box;
     width: calc(var(--gutter) - 36px);
+    height: 21px;
     display: grid;
+    align-content: start;
     justify-items: end;
     gap: 4px;
-    margin: 0;
+    margin: 0 0 0 calc(-1 * var(--gutter));
     padding-top: 6px;
     text-align: right;
   }
+  .section > .rl + * { margin-top: -21px; }
   .rl__num::after { content: none; }
   .rl__chip { justify-items: end; margin-top: 4px; }
 }
