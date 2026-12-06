@@ -28,9 +28,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=1b0dd507">
+  <link rel="stylesheet" href="/styles.css?v=0d04b6ba">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
-  <script src="/main.js?v=a8432cd6" defer></script>
+  <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
+  <script src="/main.js?v=8b250745" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq"]}</script>
 </head>
 <body>
@@ -231,32 +232,32 @@
           <div class="hp__detail stack">
             <div class="st st-1">
               <dl class="rec">
-                <div class="a a-rise" style="--d:.9s"><dt>action</dt><dd>act_7h2kq9m4xw1d0bn5c3v6pz8ty4</dd></div>
-                <div class="a a-rise" style="--d:1s"><dt>type</dt><dd>booking.create</dd></div>
-                <div class="a a-rise" style="--d:1.1s"><dt>keys</dt><dd>guest=ana@example.com, time=20:00</dd></div>
-                <div class="a a-rise" style="--d:1.2s"><dt>status</dt><dd><span class="tag" data-tone="gray">PENDING</span> <span class="arrow">→</span> <span class="tag" data-tone="blue">IN_FLIGHT</span></dd></div>
+                <div><dt>action</dt><dd>act_7h2kq9m4xw1d0bn5c3v6pz8ty4</dd></div>
+                <div class="a a-rise" style="--d:.15s"><dt>type</dt><dd>booking.create</dd></div>
+                <div class="a a-rise" style="--d:.25s"><dt>keys</dt><dd>guest=ana@example.com, time=20:00</dd></div>
+                <div class="a a-rise" style="--d:.35s"><dt>status</dt><dd><span class="tag" data-tone="gray">PENDING</span> <span class="arrow">→</span> <span class="tag" data-tone="blue">IN_FLIGHT</span></dd></div>
               </dl>
-              <p class="fig__line a a-rise" style="--d:2s" data-tone="gray"><span class="tool__mark">→</span>saved before create_booking() is sent</p>
+              <p class="fig__line a a-rise" style="--d:1s" data-tone="gray"><span class="tool__mark">→</span>saved before create_booking() is sent</p>
             </div>
             <div class="st st-2">
-              <div class="req a a-rise" style="--d:.2s"><span class="req__who">call 1</span><code>create_booking(<wbr>ana@example.com, <wbr>4, 20:00)</code></div>
-              <div class="req a a-rise" style="--d:.55s"><span class="req__who">call 2</span><code>create_booking(<wbr>ana@example.com, <wbr>4, 20:00)</code></div>
+              <div class="req"><span class="req__who">call 1</span><code>create_booking(<wbr>ana@example.com, <wbr>4, 20:00)</code></div>
+              <div class="req a a-rise" style="--d:.4s"><span class="req__who">call 2</span><code>create_booking(<wbr>ana@example.com, <wbr>4, 20:00)</code></div>
               <p class="fig__line a a-rise" style="--d:1.4s" data-tone="green"><span class="tool__mark">=</span>same keys, one action: act_7h2kq9m4…ty4</p>
               <p class="fig__line a a-rise" style="--d:1.6s" data-tone="gray"><span class="tool__mark">‖</span>call 2 waits for the first, then gets its result</p>
             </div>
             <div class="st st-3">
-              <p class="fig__line a a-rise" style="--d:.8s" data-tone="amber"><span class="tool__mark">✕</span>no reply after 0.5s: can't tell yet, not retrying</p>
-              <p class="fig__line a a-rise" style="--d:1.3s" data-tone="gray"><span class="tool__mark">…</span>waiting until search can be trusted</p>
+              <p class="fig__line" data-tone="amber"><span class="tool__mark">✕</span>no reply after 0.5s: can't tell yet, not retrying</p>
+              <p class="fig__line a a-rise" style="--d:.6s" data-tone="gray"><span class="tool__mark">…</span>waiting until search can be trusted</p>
               <p class="fig__line a a-rise" style="--d:2.6s" data-tone="gray"><span class="tool__mark">?</span>search guest=ana@example.com, 20:00</p>
               <p class="fig__line a a-rise" style="--d:3.6s" data-tone="green"><span class="tool__mark">✓</span>found b_1, not retried</p>
               <p class="fig__line a a-rise" style="--d:3.9s" data-tone="gray"><span class="tool__mark">→</span>ledger: UNKNOWN → COMMITTED</p>
             </div>
             <div class="st st-4">
-              <p class="fig__note a a-rise" style="--d:1.3s">Search found two bookings for ana@example.com at 20:00. Oncer won't pick one, and won't retry.</p>
-              <pre class="cli a a-rise" style="--d:2.6s"><code><span class="tl__prompt">$</span> oncer resolve \
+              <p class="fig__note">Search found two bookings for ana@example.com at 20:00. Oncer won't pick one, and won't retry.</p>
+              <pre class="cli a a-rise" style="--d:1.2s"><code><span class="tl__prompt">$</span> oncer resolve \
     act_7h2kq9m4xw1d0bn5c3v6pz8ty4 \
     --committed --ref b_1 --by jay</code></pre>
-              <p class="fig__line a a-rise" style="--d:3.4s" data-tone="green"><span class="tool__mark">✓</span>COMMITTED, resolved by jay</p>
+              <p class="fig__line a a-rise" style="--d:2.2s" data-tone="green"><span class="tool__mark">✓</span>COMMITTED, resolved by jay</p>
             </div>
           </div>
         </div>

@@ -1436,3 +1436,17 @@ html.js .nav__cta[data-hidden] { opacity: 0; pointer-events: none; }
 .modal:focus, .modal h2:focus { outline: none; }
 .modal :focus { outline: none; }
 .modal :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Lenis (smooth wheel scrolling); from its lenis.css. */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent], .lenis [data-lenis-prevent-wheel], .lenis [data-lenis-prevent-touch] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+html.lenis { scroll-behavior: auto; }
+
+/* How panel: only the active step animates. A step being left shows its finished
+   state while it fades out, so the detail area is never empty. */
+.how__panel[data-step="1"] .st:not(.st-1) .a,
+.how__panel[data-step="2"] .st:not(.st-2) .a,
+.how__panel[data-step="3"] .st:not(.st-3) .a,
+.how__panel[data-step="4"] .st:not(.st-4) .a { animation: none !important; }

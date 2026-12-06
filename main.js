@@ -53,6 +53,30 @@ document.addEventListener("click", async (event) => {
   }, 1600);
 });
 
+// --- Smooth scrolling (Lenis) ---------------------------------------------------------
+// Wheel and trackpad scrolling eases toward its target (lerp 0.1). Touch scrolling stays
+// native, and with reduced motion Lenis is never created. Lenis moves the real window
+// scroll position, so sticky pinning, scroll listeners, IntersectionObservers and
+// keyboard scrolling keep working as they are.
+const smooth = (() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let lenis = null;
+  function create() {
+    if (lenis || reduce.matches || typeof window.Lenis !== "function") return;
+    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false, autoRaf: true });
+  }
+  function destroy() {
+    if (lenis) { lenis.destroy(); lenis = null; }
+  }
+  create();
+  reduce.addEventListener("change", () => (reduce.matches ? destroy() : create()));
+  return {
+    get lenis() { return lenis; },
+    stop() { if (lenis) lenis.stop(); },
+    start() { if (lenis) lenis.start(); },
+  };
+})();
+
 // --- "Talk to us" modal (Tally) -----------------------------------------------
 (() => {
   const dialog = $("#talk");
@@ -66,7 +90,7 @@ document.addEventListener("click", async (event) => {
     receipt.dataset.state = state;
     $$(".rc", receipt).forEach((chip) => chip.setAttribute("aria-hidden", String(!chip.classList.contains(`rc--${state}`))));
   };
-  dialog.addEventListener("close", () => setReceipt("pending"));
+  dialog.addEventListener("close", () => { setReceipt("pending"); smooth.start(); });
   const thanks = $("[data-thanks]", dialog);
 
   function open(event) {
@@ -90,6 +114,7 @@ document.addEventListener("click", async (event) => {
       };
       document.head.append(script);
     }
+    smooth.stop(); // the page behind stays put while the form is open
     dialog.showModal();
     // Focus the dialog itself (the form's fields live in Tally's iframe), so nothing
     // inside shows a ring until the keyboard moves; Tab goes to Close, then the form.
@@ -455,8 +480,12 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   const target = document.getElementById("how");
   if (how && target) how.addEventListener("click", (e) => {
     e.preventDefault();
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    // #how's scroll-margin-top clears the sticky top bar; Lenis and the browser both honour it.
+    if (smooth.lenis) smooth.lenis.scrollTo(target);
+    else {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
     history.replaceState(null, "", "#how");
   });
 })();
