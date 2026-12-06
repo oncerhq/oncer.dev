@@ -1,21 +1,37 @@
 <!DOCTYPE html>
-<!-- Source for assets/og.png (1200x630). Regenerate with tools/render.mjs. -->
+<!-- Source for assets/og.png (1200x630): render this page at 1200x630 and save a PNG. -->
 <html><head><meta charset="utf-8"><style>
 @font-face{font-family:Geist;src:url(../assets/fonts/Geist-Variable.woff2)}
 @font-face{font-family:"Geist Mono";src:url(../assets/fonts/GeistMono-Variable.woff2)}
-html,body{margin:0;width:1200px;height:630px;background:#0a0a0a;color:#ededed;font-family:Geist}
-.frame{position:relative;box-sizing:border-box;height:100%;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
-  background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.2px);background-size:24px 24px}
-.frame::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 78% 40%,rgba(52,211,153,.16),transparent 70%),radial-gradient(ellipse 80% 80% at 30% 50%,transparent 30%,#0a0a0a 85%)}
-.frame>*{position:relative}
-.mark{display:flex;align-items:center;gap:14px;font-size:38px;font-weight:600;letter-spacing:-.03em}
-h1{margin:0;font-size:112px;line-height:1;letter-spacing:-.045em;font-weight:650}
-.accent{background:linear-gradient(90deg,#ededed 0%,#34d399 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.row{display:flex;align-items:center;gap:20px;font:500 24px "Geist Mono";color:#8f8f8f}
-.pill{padding:8px 18px;border:1px solid #303030;border-radius:999px;background:#111}
-.ok{color:#34d399;border-color:#134d38;background:#0b2a1f}
-</style></head><body><div class="frame">
-<div class="mark"><svg width="34" height="34" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#ededed" stroke-width="5"/></svg>oncer</div>
-<h1>Agents guess.<br>Oncer <span class="accent">checks.</span></h1>
-<div class="row"><span class="pill">timeout</span><span>→</span><span class="pill">wait, then check</span><span>→</span><span class="pill ok">COMMITTED</span><span style="margin-left:auto">oncer.dev</span></div>
+html,body{margin:0;width:1200px;height:630px;background:#f5f3ed;color:#16150f;font-family:Geist}
+.page{position:relative;height:100%;overflow:hidden}
+.top{position:absolute;left:0;right:0;top:0;height:84px;border-bottom:1px solid #ddd8cc;display:flex;align-items:center;padding:0 64px}
+.mark{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:600;letter-spacing:-.03em}
+.dot{width:9px;height:9px;border-radius:50%;background:#0e7a4e;margin-left:2px}
+.url{margin-left:auto;font:500 20px "Geist Mono";color:#4a473f;text-transform:uppercase;letter-spacing:.02em}
+.rule{position:absolute;left:176px;top:84px;bottom:0;width:2px;background:rgba(14,122,78,.4)}
+.entry{position:absolute;left:0;width:148px;top:150px;text-align:right;font:500 17px/1.5 "Geist Mono";color:#6e6a61}
+.entry b{display:block;color:#16150f;font-weight:500}
+.chip{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:7px;background:rgba(14,122,78,.08);color:#0b6b44;font:500 15px "Geist Mono"}
+h1{position:absolute;left:216px;top:136px;margin:0;font-size:96px;font-weight:600;line-height:1.05;letter-spacing:-.035em}
+.check{position:relative;display:inline-block}
+.check svg{position:absolute;left:-2%;bottom:-.1em;width:104%;height:.2em;overflow:visible}
+.check path{fill:none;stroke:#0e7a4e;stroke-width:7px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lede{position:absolute;left:216px;top:400px;margin:0;width:430px;font-size:25px;line-height:1.45;color:#4a473f}
+.card{position:absolute;right:64px;top:392px;width:420px;padding:22px 24px;border-radius:14px;background:#141312;color:#edeae4;box-shadow:0 1px 0 #ddd8cc,0 12px 32px rgba(22,21,15,.1)}
+.card h2{margin:0 0 10px;display:flex;justify-content:space-between;font:500 14px "Geist Mono";color:#a8a29a;letter-spacing:.04em;text-transform:uppercase}
+.r{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08);font-size:19px}
+.r .id{font:16px "Geist Mono";color:#a8a29a}
+.r .tag{margin-left:auto;padding:2px 9px;border-radius:6px;font:500 13px "Geist Mono"}
+.ok{background:rgba(52,211,153,.12);color:#34d399}
+.none{color:#a8a29a;font-size:16px}
+</style></head><body><div class="page">
+<div class="top"><div class="mark"><svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#16150f" stroke-width="5"/></svg>oncer<span class="dot"></span></div><span class="url">oncer.dev</span></div>
+<div class="rule"></div>
+<div class="entry"><b>01</b>timeout<br><span class="chip">COMMITTED</span></div>
+<h1>Agents guess.<br>Oncer <span class="check">checks.<svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M3 11 C 36 7, 80 5.5, 120 7.5 S 176 12, 197 6"/></svg></span></h1>
+<p class="lede">A timeout doesn't mean it failed. Oncer checks before anything is retried.</p>
+<div class="card"><h2><span>Bookings</span><span>1</span></h2>
+<div class="r"><span class="id">b_1</span>Ana Souza<span class="tag ok">COMMITTED</span></div>
+<div class="r none">No second booking</div></div>
 </div></body></html>

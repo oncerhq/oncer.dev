@@ -302,9 +302,9 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   function place() {
     if (!rail || !receipt) return;
     const base = main.getBoundingClientRect().top;
-    const first = entries[0].label.getBoundingClientRect();
-    const top = first.top + first.height / 2 - base;
-    const end = receipt.getBoundingClientRect().top - base;
+    const hero = $(".hero", main) || entries[0].label;
+    const top = hero.getBoundingClientRect().top + 8 - base;
+    const end = receipt.getBoundingClientRect().top - base - 12; // the tick sits level with its top rule
     main.style.setProperty("--rail-top", `${Math.round(top)}px`);
     main.style.setProperty("--rail-h", `${Math.max(0, Math.round(end - top))}px`);
   }
@@ -331,13 +331,14 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 })();
 
 // --- Reveal on scroll -----------------------------------------------------------------
-// Each section's parts arrive once, 60ms apart, when ~20% of them is on screen: a short
-// rise with a blur that clears. Only what starts below the fold is hidden, and only
+// Each section's parts and ledger rows arrive once, 80ms apart, when ~20% of them is on
+// screen: a 6px rise. The rules between sections draw left to right. Only what starts below the fold is hidden, and only
 // with motion allowed, so nothing on screen is ever blank.
 (() => {
-  if (!motionOK.matches || !("IntersectionObserver" in window)) return;
-  const parts = $$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .duo > *, :scope > .study, :scope > .vs > *, :scope > .bench > *, :scope > .tiles > *, :scope > .close > *, .how__left > .rl, .how__left > h2, .how__steps, .how__pin > .how__stage", section));
+  // Only on a page that is visible at load: a background tab shows everything in place.
+  if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
+  const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
+    $$(":scope > .rl, :scope > h2, :scope > .duo > *, :scope > .study, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__text, .how__left > .rl, .how__left > h2, .how__steps > li, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {
@@ -346,7 +347,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
       .forEach((entry, i) => {
         const el = entry.target;
         io.unobserve(el);
-        el.style.setProperty("--rv-d", `${i * 60}ms`);
+        el.style.setProperty("--rv-d", `${i * 80}ms`);
         el.classList.add("rv-in");
         void el.offsetWidth;
         el.classList.remove("rv");
