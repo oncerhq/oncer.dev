@@ -1303,13 +1303,12 @@ html.motion .sep.rv { opacity: 1; transform: scaleX(0); }
 html.motion .sep.rv-in { transition: transform .6s var(--ease); transition-delay: var(--rv-d, 0s); }
 @media (prefers-reduced-motion: no-preference) {
   .hero__visual { animation: none; }
-  html.intro :is(.hero .pill, .hero h1, .hero .lede, .hero__row, .hero__note, .hero__visual) { animation: ink-in .5s var(--ease) both; }
-  html.intro .hero h1 { animation-delay: .06s; }
-  html.intro .hero .lede { animation-delay: .14s; }
-  html.intro .hero__row { animation-delay: .2s; }
-  html.intro .hero__note { animation-delay: .24s; }
-  html.intro .hero__visual { animation-delay: .28s; }
-  html.intro .h1-check__line path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s .25s var(--ease) both; }
+  html.intro :is(.hero .pill, .hero h1, .hero .lede, .hero__row, .hero__visual) { animation: ink-in .45s var(--ease) both; }
+  html.intro .hero h1 { animation-delay: .05s; }
+  html.intro .hero .lede { animation-delay: .1s; }
+  html.intro .hero__row { animation-delay: .15s; }
+    html.intro .hero__visual { animation-delay: .2s; }
+  html.intro .h1-check__line path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .6s .2s var(--ease) both; }
   @keyframes ink-in { from { opacity: 0; transform: translateY(6px); } }
   @keyframes draw { to { stroke-dashoffset: 0; } }
 }
@@ -1361,3 +1360,53 @@ html.motion .sep.rv-in { transition: transform .6s var(--ease); transition-delay
   .how .how__title { font-size: 18px; }
   .how__step { padding: 22px 0; }
 }
+
+/* Hero: one-line subline, no trust line; 64px headline; spacing 16 / 20 / 24 / 40, top 56. */
+.hero { gap: 40px; }
+@media (min-width: 960px) { .hero { padding-top: 56px; } }
+.hero__copy h1 { margin-top: 16px; }
+@media (min-width: 960px) { h1 { font-size: 64px; line-height: 1.02; } }
+.hero__copy .lede { max-width: 680px; margin-top: 20px; font-size: 17px; }
+@media (min-width: 960px) { .hero__copy .lede { font-size: 17px; } }
+.hero__copy .hero__row { margin-top: 24px; }
+
+/* Nav CTA: a small outline button, shown once the hero's "Talk to us" has scrolled away. */
+.nav__cta {
+  height: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  transition: opacity .2s var(--ease), background-color .15s, color .15s;
+}
+.nav__cta:hover { background: var(--ink); color: var(--paper); }
+html.js .nav__cta[data-hidden] { opacity: 0; pointer-events: none; }
+
+/* Hero: secondary text link beside the button; stacked under it on mobile. */
+.hero__copy .actions { align-items: center; column-gap: 24px; row-gap: 14px; }
+.hero__how { color: var(--ink-2); font-size: 15px; text-decoration: none; text-underline-offset: 3px; }
+.hero__how:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 599px) { .hero__copy .actions { flex-direction: column; align-items: flex-start; } }
+#how { scroll-margin-top: 64px; }
+
+/* Email stays visible: under the receipt button and in the footer. */
+.close__email { margin: 12px 0 0; color: var(--ink-2); font: 15px var(--sans); }
+.close__email a { color: var(--ink); text-underline-offset: 3px; }
+.footer a.footer__email { font: 13px var(--mono); }
+
+/* Hero demo: when a scene starts, the previous one stays on top and fades out (250ms)
+   while the new one builds underneath, so the card is never empty. */
+.mock { position: relative; }
+.mock__ghost { position: absolute; z-index: 1; pointer-events: none; background: var(--surface); animation: ghost-out .25s ease forwards; }
+@keyframes ghost-out { to { opacity: 0; } }
+
+/* MCP tile: the command is already split at its flags; never wrap inside a word. */
+.tile__code pre:has(#snip-mcp) { white-space: pre; overflow-x: auto; }
+#snip-mcp { white-space: pre; }
+
+/* Footer: LinkedIn beside the email. */
+.footer__links { align-items: center; }
+.footer a.footer__social { display: inline-flex; color: var(--ink-2); }
+.footer a.footer__social:hover { color: var(--ink); }

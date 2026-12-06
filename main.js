@@ -179,6 +179,29 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     elapsed = 0;
     setScene(show);
   }
+  // A still copy of the finished scene on top of the card, fading out while the next
+  // scene builds underneath it.
+  let ghost = null;
+  function makeGhost() {
+    const body = $(".mock__body", mock);
+    const g = body.cloneNode(true);
+    g.classList.add("mock__ghost");
+    g.setAttribute("aria-hidden", "true");
+    g.querySelectorAll(".a").forEach((el) => el.classList.remove("a"));
+    g.querySelectorAll(".scene-with, .scene-without").forEach((el) => {
+      el.style.visibility = el.classList.contains(`scene-${scene}`) ? "visible" : "hidden";
+    });
+    g.querySelectorAll("button, a").forEach((el) => el.setAttribute("tabindex", "-1"));
+    Object.assign(g.style, { left: `${body.offsetLeft}px`, top: `${body.offsetTop}px`, width: `${body.offsetWidth}px`, height: `${body.offsetHeight}px` });
+    return g;
+  }
+  function showGhost(g) {
+    $$(".mock__ghost", mock).forEach((old) => old.remove());
+    mock.append(g);
+    const done = () => g.remove();
+    g.addEventListener("animationend", done, { once: true });
+    setTimeout(done, 400);
+  }
   function run() {
     if (firstHold) { // the page has just loaded: show the finished demo first
       running = true;
@@ -186,7 +209,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
       timer = setTimeout(() => { firstHold = 0; running = false; sync(); }, firstHold);
       return;
     }
-    if (!started) { setScene(next); startAnim(mock); started = true; elapsed = 0; }
+    if (!started) { const g = ghost || makeGhost(); ghost = null; setScene(next); startAnim(mock); showGhost(g); started = true; elapsed = 0; }
     else mock.classList.add("is-playing");
     running = true;
     since = performance.now();
@@ -214,6 +237,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   mock.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hovered = false; sync(); } });
   buttons.forEach((button) => button.addEventListener("click", () => {
     const name = button.dataset.sceneBtn;
+    ghost = motionOK.matches ? makeGhost() : null;
     stop(name);
     next = name;
     hovered = false; // the pointer is on the toggle: play what was asked for
@@ -315,7 +339,9 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     const vh = window.innerHeight;
     for (const { label, section } of entries) {
       const r = section.getBoundingClientRect();
-      const onScreen = r.top < vh * 0.6 && r.bottom > vh * 0.4;
+      // ~30% of the section (or of the screen, if the section is taller) is visible
+      const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      const onScreen = seen >= 0.3 * Math.min(r.height, vh);
       label.toggleAttribute("data-live", onScreen);
       if (label.dataset.state === "committed") continue;
       if (r.bottom < vh * 0.45) label.dataset.state = "committed";
@@ -338,7 +364,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Only on a page that is visible at load: a background tab shows everything in place.
   if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
   const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .duo > *, :scope > .study, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__text, .how__left > .rl, .how__left > h2, .how__steps > li, .how__pin > .how__stage", section))];
+    $$(":scope > .rl, :scope > h2, :scope > .duo > *, :scope > .study, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > .rl, .how__left > h2, .how__steps > li, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {
@@ -399,3 +425,35 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   });
 })();
 
+
+// Nav "Talk to us" stays hidden while the hero's own button is on screen; "See how it
+// works" scrolls to the How section (instantly under reduced motion).
+(() => {
+  const navCta = document.querySelector("[data-nav-cta]");
+  const heroCta = document.querySelector("[data-hero-cta]");
+  const closeCta = document.querySelector(".receipt__btn");
+  if (navCta && heroCta && "IntersectionObserver" in window) {
+    const nav = document.querySelector(".nav");
+    const set = (inView) => {
+      if (inView) { navCta.setAttribute("data-hidden", ""); navCta.setAttribute("tabindex", "-1"); navCta.setAttribute("aria-hidden", "true"); }
+      else { navCta.removeAttribute("data-hidden"); navCta.removeAttribute("tabindex"); navCta.removeAttribute("aria-hidden"); }
+    };
+    set(true);
+    const top = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+    const showing = new Map([[heroCta, true]]);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => showing.set(e.target, e.isIntersecting));
+      set([...showing.values()].some(Boolean));
+    }, { rootMargin: `-${top}px 0px 0px 0px` });
+    io.observe(heroCta);
+    if (closeCta) io.observe(closeCta);
+  }
+  const how = document.querySelector(".hero__how");
+  const target = document.getElementById("how");
+  if (how && target) how.addEventListener("click", (e) => {
+    e.preventDefault();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", "#how");
+  });
+})();
