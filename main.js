@@ -91,6 +91,9 @@ document.addEventListener("click", async (event) => {
       document.head.append(script);
     }
     dialog.showModal();
+    // Focus the dialog itself (the form's fields live in Tally's iframe), so nothing
+    // inside shows a ring until the keyboard moves; Tab goes to Close, then the form.
+    dialog.focus({ preventScroll: true });
     setReceipt("inflight");
   }
 
