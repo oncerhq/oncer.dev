@@ -1293,7 +1293,7 @@ html.js .how__pin > .how__stage { display: none; }
 .receipt[data-state="committed"] .rc--committed { opacity: 1; }
 .receipt[data-state="pending"]:has(.receipt__btn:hover, .receipt__btn:focus-visible) .rc--pending { opacity: 0; }
 .receipt[data-state="pending"]:has(.receipt__btn:hover, .receipt__btn:focus-visible) .rc--inflight { opacity: 1; }
-.section--close .close__text { max-width: 60ch; margin-top: 20px; color: var(--ink-2); font-size: 17px; }
+.section--close .close__text { max-width: 520px; text-wrap: pretty; margin-top: 20px; color: var(--ink-2); font-size: 17px; }
 .close .btn { margin-top: 0; }
 
 /* Footer */
