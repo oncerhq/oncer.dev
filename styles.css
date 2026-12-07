@@ -1114,6 +1114,12 @@ h1 { font-size: 42px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03
 }
 .section > h2 + * { margin-top: 32px; }
 @media (min-width: 960px) { .section > h2 + * { margin-top: 40px; } }
+/* A line of stakes under a section heading, then the usual gap. */
+.section > h2 + .section__sub { margin-top: 16px; }
+.section__sub { max-width: 60ch; margin-bottom: 0; color: var(--ink-2); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
+.section__sub + * { margin-top: 32px; }
+@media (min-width: 960px) { .section__sub + * { margin-top: 40px; } }
+.how__note { max-width: 34em; margin: 20px 0 0; color: var(--faint); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
 
 /* Section entries: a mono line above the heading; in the margin on desktop. */
 .rl {

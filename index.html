@@ -28,10 +28,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=4b2d4b3a">
+  <link rel="stylesheet" href="/styles.css?v=a5cc73ff">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-  <script src="/main.js?v=26eecbd4" defer></script>
+  <script src="/main.js?v=a2979b61" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq"]}</script>
 </head>
 <body>
@@ -126,16 +126,17 @@
     <section class="section" aria-labelledby="no-title">
       <p class="rl" data-rail data-state="pending"><span class="rl__num">01</span><span class="rl__label">the problem</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="no-title">An unclear result isn't a no.</h2>
+      <p class="section__sub">Agents now move money, file claims and submit filings. When one of those calls is unclear, a guess means a double charge, a duplicate claim, or a filing that never went in.</p>
       <div class="duo">
         <article class="pc">
           <h3 class="pc__label">Phantom failure</h3>
           <p class="pc__desc">The write happened, but a timeout, lost reply or crash made the agent think it didn't, so it does it again.</p>
           <div class="pc__stage">
             <div class="surface ui" data-anim="once" aria-hidden="true">
-              <p class="list__head"><span>Bookings</span><span class="stack list__count"><span class="a a-out" style="--d:.6s">1</span><span class="a a-in" style="--d:.6s">2</span></span></p>
+              <p class="list__head"><span>Payments</span><span class="stack list__count"><span class="a a-out" style="--d:.6s">1 payment</span><span class="a a-in" style="--d:.6s">2 payments</span></span></p>
               <ul class="rows">
-                <li class="row"><span class="row__id">b_1</span><span class="row__who">Ana Souza</span><span class="row__what">4 · 20:00</span><span></span></li>
-                <li class="row row--dup a a-slide" style="--d:.6s"><span class="row__id">b_2</span><span class="row__who">Ana Souza</span><span class="row__what">4 · 20:00</span><span class="tag a a-in" style="--d:1.1s" data-tone="red">DUPLICATE</span></li>
+                <li class="row"><span class="row__id">ch_1</span><span class="row__who">Ana Souza</span><span class="row__what">$240.00</span><span></span></li>
+                <li class="row row--dup a a-slide" style="--d:.6s"><span class="row__id">ch_2</span><span class="row__who">Ana Souza</span><span class="row__what">$240.00</span><span class="tag a a-in" style="--d:1.1s" data-tone="red">DUPLICATE</span></li>
               </ul>
             </div>
           </div>
@@ -182,6 +183,7 @@
               <span class="how__bar" aria-hidden="true"><i></i></span>
             </li>
           </ol>
+          <p class="how__note">Every write leaves a record: what was attempted, what really happened, and how it was settled, including who signed off when a person had to decide.</p>
         </div>
         <div class="how__stage">
         <div class="hp how__panel surface" data-step="3">
