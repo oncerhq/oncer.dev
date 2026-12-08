@@ -28,10 +28,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=fde38916">
+  <link rel="stylesheet" href="/styles.css?v=f7e3f617">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-  <script src="/main.js?v=c93c2136" defer></script>
+  <script src="/main.js?v=66d17ae0" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq", "https://x.com/oncerhq", "https://github.com/oncerhq/oncer"]}</script>
 </head>
 <body>
@@ -275,28 +275,80 @@
     <div class="sep" aria-hidden="true"></div>
     <section class="section" aria-labelledby="vs-title">
       <p class="rl" data-rail data-state="pending"><span class="rl__num">03</span><span class="rl__label">versus retries</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
-      <h2 id="vs-title">Oncer versus your retry logic</h2>
-      <div class="vs">
-        <div class="vs__col vs__col--them">
-          <h3 class="vs__head">Your retry logic</h3>
-          <ul class="vs__list">
-            <li><span class="mk" aria-hidden="true">✕</span>Retries after a timeout</li>
-            <li><span class="mk" aria-hidden="true">✕</span>Trusts a search that hasn't caught up</li>
-            <li><span class="mk" aria-hidden="true">✕</span>Loses track after a crash</li>
-            <li><span class="mk" aria-hidden="true">✕</span>Two workers both write</li>
-            <li><span class="mk" aria-hidden="true">?</span>Guesses when unsure</li>
-          </ul>
-        </div>
-        <div class="vs__col vs__col--oncer surface">
-          <h3 class="vs__head"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="5"/></svg>Oncer</h3>
-          <ul class="vs__list">
-            <li><span class="mk" aria-hidden="true">✓</span>Checks before retrying</li>
-            <li><span class="mk" aria-hidden="true">✓</span>Waits until search can be trusted</li>
-            <li><span class="mk" aria-hidden="true">✓</span>Recovers from its record</li>
-            <li><span class="mk" aria-hidden="true">✓</span>One runs, one waits</li>
-            <li><span class="mk" aria-hidden="true">✓</span>Asks a person</li>
-          </ul>
-        </div>
+      <h2 id="vs-title">What your retry logic misses</h2>
+      <div class="scn">
+        <article class="scn__card" data-anim="once">
+          <h3 class="scn__label">search lag</h3>
+          <p class="scn__desc">The write landed, but search hasn't caught up yet.</p>
+          <div class="scn__halves">
+            <div class="scn__half">
+              <p class="scn__cap">Your retry logic</p>
+              <p class="scn__step">search → 0 results → write again</p>
+              <ul class="rows scn__rows"><li class="row"><span class="row__id">t_1</span></li><li class="row row--dup a a-slide" style="--d:.7s"><span class="row__id">t_2</span></li></ul>
+              <p class="scn__res"><span class="tag a a-in" style="--d:1.1s" data-tone="red">DUPLICATE</span></p>
+            </div>
+            <div class="scn__half scn__half--oncer">
+              <p class="scn__cap"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="5"/></svg>Oncer</p>
+              <p class="scn__step">wait for search → found t_1</p>
+              <ul class="rows scn__rows"><li class="row"><span class="row__id">t_1</span></li></ul>
+              <p class="scn__res"><span class="stack"><span class="tag a a-out" style="--d:1.2s" data-tone="gray">PENDING</span><span class="tag a a-in" style="--d:1.2s" data-tone="green">COMMITTED</span></span></p>
+            </div>
+          </div>
+        </article>
+        <article class="scn__card" data-anim="once">
+          <h3 class="scn__label">crash</h3>
+          <p class="scn__desc">The process dies mid-call. On restart, nothing remembers it.</p>
+          <div class="scn__halves">
+            <div class="scn__half">
+              <p class="scn__cap">Your retry logic</p>
+              <p class="scn__step">restart → call again</p>
+              <ul class="rows scn__rows"><li class="row"><span class="row__id">t_1</span></li><li class="row row--dup a a-slide" style="--d:.7s"><span class="row__id">t_2</span></li></ul>
+              <p class="scn__res"><span class="tag a a-in" style="--d:1.1s" data-tone="red">DUPLICATE</span></p>
+            </div>
+            <div class="scn__half scn__half--oncer">
+              <p class="scn__cap"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="5"/></svg>Oncer</p>
+              <p class="scn__step">ledger: IN_FLIGHT → check → found</p>
+              <ul class="rows scn__rows"><li class="row"><span class="row__id">t_1</span></li></ul>
+              <p class="scn__res"><span class="stack"><span class="tag a a-out" style="--d:1.2s" data-tone="gray">PENDING</span><span class="tag a a-in" style="--d:1.2s" data-tone="green">COMMITTED</span></span></p>
+            </div>
+          </div>
+        </article>
+        <article class="scn__card" data-anim="once">
+          <h3 class="scn__label">two workers</h3>
+          <p class="scn__desc">Two workers pick up the same task.</p>
+          <div class="scn__halves">
+            <div class="scn__half">
+              <p class="scn__cap">Your retry logic</p>
+              <p class="scn__step">both write</p>
+              <ul class="rows scn__rows"><li class="row"><span class="row__id">t_1</span></li><li class="row row--dup a a-slide" style="--d:.7s"><span class="row__id">t_2</span></li></ul>
+              <p class="scn__res"><span class="tag a a-in" style="--d:1.1s" data-tone="red">DUPLICATE</span></p>
+            </div>
+            <div class="scn__half scn__half--oncer">
+              <p class="scn__cap"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="5"/></svg>Oncer</p>
+              <p class="scn__step">worker 1 holds the lease · worker 2 waits</p>
+              <ul class="rows scn__rows"><li class="row"><span class="row__id">t_1</span></li></ul>
+              <p class="scn__res"><span class="stack"><span class="tag a a-out" style="--d:1.2s" data-tone="gray">PENDING</span><span class="tag a a-in" style="--d:1.2s" data-tone="green">COMMITTED</span></span></p>
+            </div>
+          </div>
+        </article>
+        <article class="scn__card" data-anim="once">
+          <h3 class="scn__label">can't tell</h3>
+          <p class="scn__desc">No reply, and no way to look it up.</p>
+          <div class="scn__halves">
+            <div class="scn__half">
+              <p class="scn__cap">Your retry logic</p>
+              <p class="scn__step">guess</p>
+              <div class="scn__none"></div>
+              <p class="scn__res"><span class="tag scn__guess" data-tone="gray">?</span></p>
+            </div>
+            <div class="scn__half scn__half--oncer">
+              <p class="scn__cap"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="5"/></svg>Oncer</p>
+              <p class="scn__step">UNKNOWN → a person decides</p>
+              <p class="scn__by">resolved_by: ana</p>
+              <p class="scn__res"><span class="stack"><span class="tag a a-out" style="--d:1.2s" data-tone="gray">PENDING</span><span class="tag a a-in" style="--d:1.2s" data-tone="amber">UNKNOWN</span></span><span class="scn__then a a-in" style="--d:1.9s"><span aria-hidden="true">→</span> resolved</span></p>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 

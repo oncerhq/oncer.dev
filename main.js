@@ -488,7 +488,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Only on a page that is visible at load: a background tab shows everything in place.
   if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
   const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, :scope > .plans > *, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
+    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, :scope > .scn > *, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, :scope > .plans > *, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {

@@ -757,24 +757,6 @@ html.js .how__pin > .how__panel { display: none; }
 .tl__prompt { color: var(--faint); }
 .surface .tag { border-color: transparent; }
 
-/* Oncer versus your retry logic: plain on the left, the surface on the right; rows line up. */
-.vs { display: grid; gap: 24px; }
-.vs__col--them { padding: 28px 0; color: var(--muted); }
-.vs__head { display: flex; align-items: center; gap: 8px; margin: 0; padding-bottom: 14px; font-size: 15px; font-weight: 500; }
-.vs__col--oncer .vs__head { color: var(--text); }
-.vs__col--oncer .vs__head svg { color: var(--green-fg); }
-.vs__list { margin: 0; padding: 0; list-style: none; }
-.vs__list li { display: flex; align-items: baseline; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
-.vs__col--oncer li { color: var(--text); }
-.vs .mk { flex: none; width: 1em; color: var(--faint); }
-.vs__col--oncer .mk { color: var(--green-fg); }
-@media (min-width: 760px) {
-  .vs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto repeat(5, auto); column-gap: 24px; row-gap: 0; }
-  .vs__col { display: grid; grid-row: 1 / span 6; grid-template-rows: subgrid; }
-  .vs__col--them { padding-inline: 0 16px; }
-  .vs__list { display: grid; grid-row: 2 / span 5; grid-template-rows: subgrid; }
-}
-
 /* One booking, not two: the number, then where it came from. */
 .bench { display: grid; gap: 32px; align-items: start; }
 @media (min-width: 960px) { .bench { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: 64px; } }
@@ -1226,15 +1208,6 @@ html.js .how__pin > .how__stage { display: none; }
 .rec dd { font: 12.5px/1.55 var(--mono); }
 
 /* Versus: a ledger table. */
-.vs { column-gap: 48px; }
-.vs__col--them, .vs__col--oncer { padding: 0; }
-.vs__head { padding-bottom: 10px; border-bottom: 1px solid var(--ink); color: var(--faint); font: 500 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-.vs__col--oncer .vs__head { color: var(--ink); }
-.vs__col--oncer .vs__head svg { color: var(--committed); }
-.vs__list li { border-top: 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 16px; }
-.vs__col--oncer li { color: var(--ink); }
-.vs .mk { color: var(--faint); font-family: var(--mono); }
-.vs__col--oncer .mk { color: var(--committed); }
 
 /* Benchmark: the number, then the scenarios as a ledger table. */
 .bench__big { color: var(--ink); font-size: clamp(64px, 16vw, 112px); font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
@@ -1469,6 +1442,40 @@ html.motion .how__panel.is-fast.is-armed .a {
 /* Benchmark: link to the full write-up. */
 .bench__link { display: inline-block; margin-top: 14px; color: var(--ink-2); font-size: 15px; text-decoration: none; text-underline-offset: 3px; }
 .bench__link:hover { color: var(--ink); text-decoration: underline; }
+
+/* What your retry logic misses: four scenario cards, 2x2 from 960px. Each card is a light
+   card (as in the teams section) with the scenario, then two halves side by side: your
+   retry logic and Oncer, each a step line, mini record rows and the result chip. The
+   halves share rows, so step lines, records and chips line up across them. */
+.scn { display: grid; gap: 16px; }
+@media (min-width: 960px) { .scn { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; } }
+.scn__card { display: flex; flex-direction: column; min-width: 0; padding: 22px 24px 24px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+@media (max-width: 520px) { .scn__card { padding: 20px; } }
+.scn__label { margin: 0; color: var(--faint); font: 500 12.5px/1.5 var(--mono); }
+.scn__desc { margin: 4px 0 0; color: var(--ink); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.scn__halves { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 24px; flex: 1; margin-top: 18px; }
+.scn__half { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; min-width: 0; }
+.scn__half--oncer { margin-left: -12px; padding-left: 12px; border-left: 1px solid var(--rule); }
+.scn__cap { display: flex; align-items: center; gap: 6px; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--ink); color: var(--faint); font: 500 11px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.scn__half--oncer .scn__cap { color: var(--ink); }
+.scn__half--oncer .scn__cap svg { color: var(--committed); }
+.scn__step { margin: 8px 0 0; color: var(--muted); font: 12px/1.5 var(--mono); }
+.scn__rows { align-self: start; margin-top: 8px; }
+.scn .row { grid-template-columns: minmax(0, 1fr); min-height: 30px; padding: 0 8px; }
+.scn .row:first-child { border-top: 1px solid var(--rule); }
+.scn__none { min-height: 1px; }
+.scn__by { align-self: start; margin: 8px 0 0; color: var(--ink-2); font: 12.5px/1.5 var(--mono); }
+.scn__res { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 0; }
+.scn__res .stack { justify-items: start; }
+.scn__guess { min-width: 2.4em; text-align: center; }
+.scn__then { color: var(--muted); font: 12.5px/1.5 var(--mono); }
+/* Narrow: each card's halves stack, your retry logic above Oncer. */
+@media (max-width: 520px) {
+  .scn__halves { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 18px; }
+  .scn__half { display: flex; flex-direction: column; }
+  .scn__half--oncer { margin-left: 0; padding-left: 0; border-left: 0; }
+  .scn__rows, .scn__by { align-self: stretch; }
+}
 
 /* Oncer for teams: two paper cards, top-aligned, equal height. Label, heading, body,
    then the action, with the buttons level. The teams card is set off by an ink border.
