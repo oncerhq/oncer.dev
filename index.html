@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=fc0b0896">
+  <link rel="stylesheet" href="/styles.css?v=3fff0b36">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
   <script src="/main.js?v=47794978" defer></script>
@@ -393,9 +393,9 @@
             <dl class="rec plan__rows">
               <div><dt>license</dt><dd>Apache-2.0, free forever</dd></div>
               <div><dt>includes</dt><dd>Python library, MCP proxy and CLI</dd></div>
-              <div><dt>runs on</dt><dd>your infrastructure, with SQLite or Postgres</dd></div>
-              <div><dt>setup</dt><dd><code>pip install oncer</code>, or put the proxy in front of any MCP server</dd></div>
-              <div><dt>audit trail</dt><dd>every write, what really happened, and who decided the unclear ones</dd></div>
+              <div><dt>runs on</dt><dd>your infrastructure, SQLite or Postgres</dd></div>
+              <div><dt>setup</dt><dd><code>pip install oncer</code>, or the MCP proxy</dd></div>
+              <div><dt>audit trail</dt><dd>every write and who decided</dd></div>
             </dl>
           </div>
           <div class="plan__act"><a class="btn btn--ghost" href="https://github.com/oncerhq/oncer">View on GitHub</a></div>
@@ -405,14 +405,14 @@
           <h3 class="plan__title">Reliable writes, without the upkeep.</h3>
           <div class="plan__body">
             <ul class="plan__list">
-              <li>A hosted ledger: every write your agents make, stored and searchable, with nothing for you to run</li>
+              <li>Hosted ledger, nothing for you to run</li>
               <li>Setup on your systems, done for you</li>
-              <li>A report in the first week: how many writes ended unclear, and how many retries would have created duplicates</li>
-              <li>Slack approvals: unclear writes arrive with the evidence, one click settles them, and whoever clicked is on record</li>
+              <li>A first-week report: unclear writes and would-be duplicates</li>
+              <li>Slack approvals, with who settled each one on record</li>
               <li>A dashboard of every write across your agents</li>
-              <li>Alerts when writes start going unclear, before your customers notice</li>
-              <li>An audit trail of every action your agents took, exported for audits and security reviews</li>
-              <li>A maintained probe library: tested lookups for the systems you write to (Salesforce, HubSpot, Stripe, Zendesk, Jira and more), kept working as their APIs change</li>
+              <li>Alerts before your customers notice</li>
+              <li>Audit trail exports for security reviews</li>
+              <li>A maintained probe library for Salesforce, HubSpot, Stripe, Jira and more</li>
             </ul>
             <p class="plan__pace">Onboarding a few teams at a time.</p>
           </div>

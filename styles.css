@@ -1471,9 +1471,9 @@ html.motion .how__panel.is-fast.is-armed .a {
    then the action, with the buttons level. The teams card is set off by an ink border.
    On wide screens the open-source rows spread to fill the height the longer list sets. */
 .plans { display: grid; gap: 24px; }
-.plan { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+.plan { display: flex; flex-direction: column; padding: 24px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
 /* 2px border, 1px less padding: the same content box as the other card, so the buttons line up. */
-.plan--teams { padding: 27px; border: 2px solid var(--ink); }
+.plan--teams { padding: 23px; border: 2px solid var(--ink); }
 @media (max-width: 520px) { .plan { padding: 22px 20px; } .plan--teams { padding: 21px 19px; } }
 .plan__label { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--faint); font: 500 11.5px/22px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .plan--teams .plan__label { color: var(--ink); }
@@ -1481,26 +1481,25 @@ html.motion .how__panel.is-fast.is-armed .a {
 .plan__body { display: flex; flex-direction: column; }
 .plan__lede { margin: 12px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 /* Record rows, as in the How panel's ledger record: mono key, value beside it, hairlines between. */
-.plan__rows { gap: 0; margin: 20px 0 0; border-top: 1px solid var(--rule); }
-.plan__rows > div { grid-template-columns: 12ch minmax(0, 1fr); padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.plan__rows { gap: 0; margin: 16px 0 0; border-top: 1px solid var(--rule); }
+.plan__rows { grid-template-columns: max-content minmax(0, 1fr); }
+.plan__rows > div { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 28px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
 .plan__rows dt { color: var(--faint); font: 12.5px/1.5 var(--mono); }
 .plan__rows dd { color: var(--ink); font: 15px/1.5 var(--sans); overflow-wrap: normal; text-wrap: pretty; }
 .plan__rows code { font: 13.5px/1 var(--mono); }
 @media (max-width: 520px) { .plan__rows > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 /* The teams list: one item per line, the same hairlines, no bullets. */
-.plan__list { margin: 20px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.plan__list { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .plan__list li { padding: 11px 0; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
-.plan__pace { margin: 20px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
-.plan__act { margin-top: auto; padding-top: 28px; }
+.plan__pace { margin: 16px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
+.plan__act { margin-top: auto; padding-top: 24px; }
 .plan--teams .plan__body + .plan__act { padding-top: 16px; }
 .plan__fine { margin: 12px 0 0; color: var(--faint); font-size: 13px; line-height: 1.5; }
 @media (min-width: 960px) {
   /* Shared rows: label, heading, body, button, fine print. The body row takes the spare height. */
-  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr auto auto; column-gap: 24px; row-gap: 0; align-items: start; }
+  .plans { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr auto auto; column-gap: 24px; row-gap: 0; align-items: start; }
   .plan { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
-  .plan__body { align-self: stretch; }
-  .plan--light .plan__rows { flex: 1; grid-auto-rows: 1fr; }
-  .plan--light .plan__rows > div { align-content: center; }
+  #teams > h2 + .plans { margin-top: 28px; }
 }
 
 /* Footer: licence, email, LinkedIn and X; wraps on a narrow screen. */
