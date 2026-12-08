@@ -1493,7 +1493,9 @@ html.motion .how__panel.is-fast.is-armed .a {
 /* The teams list: one item per line, the same hairlines, no bullets. */
 .plan__list { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .plan__list li { padding: 11px 0; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
-.plan__pace { margin: 16px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
+/* The list ends without a closing hairline; the invitation under it reads as a message, not a row. */
+.plan__list li:last-child { border-bottom: 0; }
+.plan__invite { margin: 22px 0 0; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
 .plan__act { margin-top: auto; padding-top: 24px; }
 .plan--teams .plan__body + .plan__act { padding-top: 16px; }
 .plan__fine { margin: 12px 0 0; color: var(--faint); font-size: 13px; line-height: 1.5; }
