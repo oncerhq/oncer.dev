@@ -33,7 +33,7 @@ document.addEventListener("click", async (event) => {
 });
 
 // --- Smooth scrolling (Lenis) ---------------------------------------------------------
-// Wheel and trackpad scrolling eases toward its target (lerp 0.1). Touch scrolling stays
+// Wheel and trackpad scrolling eases toward its target (lerp 0.13). Touch scrolling stays
 // native, and with reduced motion Lenis is never created. Lenis moves the real window
 // scroll position, so sticky pinning, scroll listeners, IntersectionObservers and
 // keyboard scrolling keep working as they are.
@@ -49,12 +49,14 @@ const smooth = (() => {
   else window.scrollTo(0, 0);
   function create() {
     if (lenis || reduce.matches || typeof window.Lenis !== "function") return;
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false, autoRaf: true, autoResize: true });
+    lenis = new window.Lenis({ lerp: 0.13, smoothWheel: true, syncTouch: false, autoRaf: true, autoResize: true });
   }
   // Lenis keeps the page height to know where the bottom is. Its own observer watches the
   // window and the document; on top of that, re-measure whenever the content changes size
   // (fonts arriving, sections growing), so the wheel always reaches the real bottom.
-  const resize = () => { if (lenis) lenis.resize(); };
+  // Only the measurements: lenis.resize() would also reset the scroll target, cutting short
+  // a wheel scroll that is still easing in.
+  const resize = () => { if (lenis) lenis.dimensions.resize(); };
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(document.getElementById("main") || document.body);
   if (document.fonts) document.fonts.ready.then(resize);
   window.addEventListener("load", resize);
@@ -281,7 +283,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 
 // --- How Oncer finds out ---------------------------------------------------------------
 // Pinned (desktop-sized screen, motion; the same query as the CSS): the pinned
-// block is as tall as its content; the section adds ~2 screens of scroll. The
+// block is as tall as its content; the section adds about 1.1 screens of scroll. The
 // progress through it picks the step, in both directions, and fills the line under
 // the active step. Each step change replays the panel for that step. The scroll
 // listener only runs while the section is on screen, once per frame.
@@ -304,8 +306,26 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     step.append(copy);
   });
 
-  // The section's height depends on the pinned block's height.
-  new ResizeObserver(() => how.style.setProperty("--pin-h", `${pin.offsetHeight}px`)).observe(pin);
+  // The section's height and the pin's offset depend on the pinned block's height, which
+  // varies a little with the active step (each step's text is a different length). Use
+  // the tallest of the steps, so the page height stays fixed while the steps change.
+  function measure() {
+    const was = steps.findIndex((s) => s.classList.contains("is-active"));
+    let tallest = 0;
+    steps.forEach((step, i) => {
+      steps.forEach((s, j) => s.classList.toggle("is-active", i === j));
+      tallest = Math.max(tallest, pin.offsetHeight);
+    });
+    steps.forEach((s, j) => s.classList.toggle("is-active", j === was));
+    how.style.setProperty("--pin-h", `${tallest}px`);
+  }
+  let measuredWidth = 0;
+  new ResizeObserver(() => {
+    if (pin.offsetWidth === measuredWidth && how.style.getPropertyValue("--pin-h")) return; // only a step change
+    measuredWidth = pin.offsetWidth;
+    measure();
+  }).observe(pin);
+  if (document.fonts) document.fonts.ready.then(measure);
 
   let active = -1, queued = false, listening = false, visible = false;
   function set(n, play) {
@@ -335,7 +355,8 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     const cs = getComputedStyle(how);
     const padTop = parseFloat(cs.paddingTop), padBottom = parseFloat(cs.paddingBottom);
     const moved = pin.getBoundingClientRect().top - rect.top - padTop; // how far the pinned block has travelled
-    const range = rect.height - padTop - padBottom - pin.offsetHeight;
+    const pinH = parseFloat(how.style.getPropertyValue("--pin-h")) || pin.offsetHeight; // fixed: the tallest step
+    const range = rect.height - padTop - padBottom - pinH;
     const p = range > 0 ? Math.min(1, Math.max(0, moved / range)) : 0;
     const n = Math.min(steps.length - 1, Math.floor(p * steps.length));
     set(n, play);
@@ -403,7 +424,10 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
       const onScreen = seen >= 0.3 * Math.min(r.height, vh);
       const heading = $("h2", section);
       const started = (heading || section).getBoundingClientRect().top < vh * 0.65;
-      if (r.bottom < vh * 0.35 || (atEnd && r.bottom <= vh)) return { state: "committed", onScreen };
+      // The last section has nothing after it to scroll into: it is read once its bottom is on screen.
+      const last = section === entries[entries.length - 1].section;
+      const contentBottom = r.bottom - (last ? parseFloat(getComputedStyle(section).paddingBottom) : 0);
+      if (r.bottom < vh * 0.35 || (atEnd && r.bottom <= vh) || (last && contentBottom <= vh)) return { state: "committed", onScreen };
       if (started && !reading) { reading = true; return { state: "inflight", onScreen }; }
       return { state: "pending", onScreen };
     });

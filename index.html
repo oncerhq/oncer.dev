@@ -28,10 +28,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=3fff0b36">
+  <link rel="stylesheet" href="/styles.css?v=1bf02d41">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-  <script src="/main.js?v=47794978" defer></script>
+  <script src="/main.js?v=f5a19ffd" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq", "https://x.com/oncerhq", "https://github.com/oncerhq/oncer"]}</script>
 </head>
 <body>
@@ -261,7 +261,7 @@
             </div>
             <div class="st st-4">
               <p class="fig__note">Search found two bookings for ana@example.com at 20:00. Oncer won't pick one, and won't retry.</p>
-              <pre class="cli a a-rise" style="--d:1.2s"><code><span class="tl__prompt">$</span> oncer resolve \
+              <pre class="cli a a-rise" style="--d:1.2s" data-lenis-prevent><code><span class="tl__prompt">$</span> oncer resolve \
     act_7h2kq9m4xw1d0bn5c3v6pz8ty4 \
     --committed --ref b_1 --by jay</code></pre>
               <p class="fig__line a a-rise" style="--d:2.2s" data-tone="green"><span class="tool__mark">✓</span>COMMITTED, resolved by jay</p>
@@ -344,7 +344,7 @@
               <svg class="copy__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
               <svg class="copy__done" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3.5 8.5 3 3 6-7"/></svg>
             </button>
-<pre><code id="snip-api"><span class="d">@oncer.action</span>(type=<span class="s">"booking.create"</span>,
+<pre data-lenis-prevent><code id="snip-api"><span class="d">@oncer.action</span>(type=<span class="s">"booking.create"</span>,
   keys=<span class="k">lambda</span> b: {<span class="s">"guest"</span>: b.guest},
   probe=find_booking)
 <span class="k">async def</span> <span class="f">create_booking</span>(b): ...</code></pre>
@@ -358,7 +358,7 @@
               <svg class="copy__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
               <svg class="copy__done" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3.5 8.5 3 3 6-7"/></svg>
             </button>
-<pre><span class="c">$ </span><code id="snip-mcp">claude mcp add crm -- \
+<pre data-lenis-prevent><span class="c">$ </span><code id="snip-mcp">claude mcp add crm -- \
   uvx --from "oncer[mcp]" \
   oncer mcp-proxy \
   --config oncer-mcp.toml</code></pre>
@@ -372,7 +372,7 @@
               <svg class="copy__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
               <svg class="copy__done" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3.5 8.5 3 3 6-7"/></svg>
             </button>
-<pre><code id="snip-browser"><span class="k">await</span> <span class="f">submit_form</span>(page, url=<span class="s">"/new"</span>, ...)
+<pre data-lenis-prevent><code id="snip-browser"><span class="k">await</span> <span class="f">submit_form</span>(page, url=<span class="s">"/new"</span>, ...)
 <span class="c"># then check the page</span>
 <span class="k">await</span> <span class="f">search_probe</span>(ctx, rows=<span class="s">"tr"</span>, ...)</code></pre>
           </div>

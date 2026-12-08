@@ -620,7 +620,7 @@ html.js .how__pin > .how__panel { display: none; }
 .how__pin > .how__panel { margin-top: 24px; }
 
 @media (min-width: 960px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  html.js .how { height: calc(var(--pin-h, 560px) + 200vh); }
+  html.js .how { height: calc(var(--pin-h, 560px) + 125vh); }
   html.js .how__pin {
     position: sticky;
     top: max(24px, calc(50vh - var(--pin-h, 560px) / 2));
