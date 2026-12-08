@@ -28,11 +28,11 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=a5cc73ff">
+  <link rel="stylesheet" href="/styles.css?v=e207cf2d">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-  <script src="/main.js?v=a2979b61" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq"]}</script>
+  <script src="/main.js?v=73be5994" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq", "https://x.com/oncerhq", "https://github.com/oncerhq/oncer"]}</script>
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
@@ -46,8 +46,9 @@
         <span class="nav__status" aria-hidden="true"></span>
       </a>
       <div class="nav__right" data-slot="nav">
-        <a class="nav__link" href="#" hidden>Docs (soon)</a>
-        <a class="nav__cta" href="mailto:jay@oncer.dev" data-talk data-nav-cta>Talk to us</a>
+        <a class="nav__link" href="https://docs.oncer.dev">Docs</a>
+        <a class="nav__link" href="https://github.com/oncerhq/oncer">GitHub<span class="tag tag--id nav__ver" data-tone="gray">v0.1.0</span></a>
+        <a class="nav__cta" href="mailto:jay@oncer.dev" data-talk="nav" data-nav-cta>Talk to us</a>
       </div>
     </div>
   </header>
@@ -58,13 +59,18 @@
       <div class="hero__copy">
         <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Open source <span aria-hidden="true">·</span> Launching soon</p>
         <h1 id="hero-title">Agents guess.<br> Oncer <span class="h1-check">checks.<svg class="h1-check__line" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 11 C 36 7, 80 5.5, 120 7.5 S 176 12, 197 6"/></svg></span></h1>
-        <p class="lede">Reliable writes for AI agents that act on real systems.</p>
+        <p class="lede">Double charges. Duplicate claims. Filings that never went in. You usually find out from the customer.</p>
         <div class="hero__row" data-slot="hero">
           <div class="actions">
-            <a class="btn btn--primary" href="mailto:jay@oncer.dev" data-talk data-hero-cta>Talk to us</a>
-            <a class="hero__how" href="#how">See how it works <span aria-hidden="true">↓</span></a>
+            <a class="btn btn--primary" href="https://github.com/oncerhq/oncer" data-hero-cta>Get started</a>
+            <a class="btn btn--ghost" href="mailto:jay@oncer.dev" data-talk="teams-hero" data-hero-cta>Oncer for teams</a>
           </div>
         </div>
+        <p class="install"><code><span class="install__prompt" aria-hidden="true">$</span> <span id="install-cmd">uvx oncer demo</span></code><button class="copy install__copy" type="button" data-copy="install-cmd" aria-label="Copy command">
+            <svg class="copy__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
+            <svg class="copy__done" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3.5 8.5 3 3 6-7"/></svg>
+            <span class="install__copied" aria-hidden="true">Copied</span>
+          </button></p>
       </div>
 
       <div class="hero__visual">
@@ -303,6 +309,7 @@
           <p class="bench__big"><span class="bench__bad" data-count="101">101</span> <span class="bench__arrow" aria-label="to">→</span> <span class="bench__good">0</span></p>
           <p class="bench__line">duplicates on timeouts, lost replies and crashes: naive retries vs Oncer</p>
           <p class="bench__note">How we measured: a simulated CRM with injected faults, 100 runs per scenario.</p>
+          <a class="bench__link" href="https://docs.oncer.dev/benchmark/">See the benchmark <span aria-hidden="true">→</span></a>
         </div>
           <div class="chart-wrap">
           <div class="surface chart">
@@ -374,6 +381,34 @@
     </section>
 
     <div class="sep" aria-hidden="true"></div>
+    <section class="section" id="teams" aria-labelledby="teams-title">
+      <p class="rl" data-rail data-state="pending"><span class="rl__num">06</span><span class="rl__label">for teams</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
+      <h2 id="teams-title">Oncer for teams</h2>
+      <div class="plans">
+        <article class="plan">
+          <h3 class="plan__head">Open source</h3>
+          <ul class="plan__list">
+            <li>Free, Apache-2.0.</li>
+            <li>The Python library and the MCP proxy.</li>
+            <li>Everything works on your own systems.</li>
+          </ul>
+          <div class="plan__act"><a class="plan__link" href="https://github.com/oncerhq/oncer">View on GitHub <span aria-hidden="true">→</span></a></div>
+        </article>
+        <article class="plan plan--teams">
+          <h3 class="plan__head">For teams <span class="tag" data-tone="blue">Early access</span></h3>
+          <ul class="plan__list">
+            <li>We set Oncer up on your systems.</li>
+            <li>We write and maintain the lookups for each system you write to.</li>
+            <li>Hosted ledger with a queue for unclear outcomes (in progress).</li>
+            <li>Direct support.</li>
+          </ul>
+          <div class="plan__act"><a class="btn btn--primary" href="mailto:jay@oncer.dev" data-talk="teams-section">Talk to us</a></div>
+        </article>
+      </div>
+      <p class="plans__note">Not sure how often this happens to you? We'll run Oncer alongside your agent on one system, without blocking anything, and tell you how many writes ended unclear or would have been duplicated.</p>
+    </section>
+
+    <div class="sep" aria-hidden="true"></div>
     <section class="section section--close" aria-labelledby="talk-title">
       <div class="close">
         <h2 id="talk-title">Running agents in production?</h2>
@@ -399,7 +434,7 @@
     <div class="wrap">
       <div class="footer__inner">
         <p class="footer__brand"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="5"/></svg>© 2026 Oncer</p>
-        <nav class="footer__links" aria-label="Footer" data-slot="footer"><a class="footer__email" href="mailto:jay@oncer.dev">jay@oncer.dev</a><a class="footer__social" href="https://www.linkedin.com/company/oncerhq" target="_blank" rel="noopener" aria-label="Oncer on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></nav>
+        <nav class="footer__links" aria-label="Footer"><a class="footer__license" href="https://github.com/oncerhq/oncer/blob/main/LICENSE">Apache-2.0</a><a class="footer__email" href="mailto:jay@oncer.dev">jay@oncer.dev</a><a class="footer__social" href="https://www.linkedin.com/company/oncerhq" target="_blank" rel="noopener" aria-label="Oncer on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a><a class="footer__social" href="https://x.com/oncerhq" target="_blank" rel="noopener" aria-label="Oncer on X"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></nav>
       </div>
     </div>
   </footer>

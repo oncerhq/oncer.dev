@@ -1,33 +1,12 @@
-// ---------------------------------------------------------------------------
-// Launch config. Everything that should change at launch lives here.
-//
-// - TALLY_FORM_URL: your Tally share link, e.g. "https://tally.so/r/abc123".
-//   "Talk to us" opens it in a modal; while empty, the button is a plain link.
-// - LAUNCHED: set to true to show the GitHub links (nav, footer) and the
-//   `pip install` snippet. While false, nothing links to GitHub or PyPI.
-// ---------------------------------------------------------------------------
+// TALLY_FORM_URL: the Tally share link, e.g. "https://tally.so/r/abc123". Every
+// [data-talk] link opens it in a modal; while empty, they stay plain mailto links.
+// data-talk="<source>" fills the form's hidden field "source" with that value.
 const CONFIG = {
   TALLY_FORM_URL: "https://tally.so/r/o9MA8e",
-  LAUNCHED: false,
-  GITHUB_URL: "https://github.com/oncerhq/oncer",
-  INSTALL_COMMAND: "pip install oncer",
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-// --- Launch-only links ------------------------------------------------------
-if (CONFIG.LAUNCHED) {
-  const github = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>`;
-  const copyIcons = `<svg class="copy__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><svg class="copy__done" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3.5 8.5 3 3 6-7"/></svg>`;
-
-  $('[data-slot="nav"]').insertAdjacentHTML("afterbegin",
-    `<a class="nav__link" href="${CONFIG.GITHUB_URL}">${github}GitHub</a>`);
-  $('[data-slot="hero"]').insertAdjacentHTML("afterbegin",
-    `<div class="install"><code><span class="install__prompt" aria-hidden="true">$</span> <span id="install-cmd">${CONFIG.INSTALL_COMMAND}</span></code>` +
-    `<button class="copy" type="button" data-copy="install-cmd" aria-label="Copy install command">${copyIcons}</button></div>`);
-  $('[data-slot="footer"]').insertAdjacentHTML("afterbegin", `<a href="${CONFIG.GITHUB_URL}">GitHub</a>`);
-}
 
 // --- Copy buttons -------------------------------------------------------------
 document.addEventListener("click", async (event) => {
@@ -100,26 +79,36 @@ const smooth = (() => {
   dialog.addEventListener("close", () => { setReceipt("pending"); smooth.start(); });
   const thanks = $("[data-thanks]", dialog);
 
+  let script = null, submitted = false;
+  const load = (frame) => (window.Tally ? window.Tally.loadEmbeds() : (frame.src = frame.dataset.tallySrc));
   function open(event) {
     event.preventDefault();
-    if (!slot.firstChild) {
+    // The button's data-talk value goes to the form's hidden "source" field. The form
+    // reloads only when a different button opens it, and not once it has been sent.
+    const source = event.currentTarget.dataset.talk || "";
+    const current = $("iframe", slot);
+    if (!submitted && (!current || current.dataset.source !== source)) {
       // Created on first open, so nothing loads from Tally until someone asks for the form.
       // Tally's embed script sizes the iframe to the form.
       const frame = document.createElement("iframe");
-      frame.dataset.tallySrc = embedUrl;
+      frame.dataset.tallySrc = source ? `${embedUrl}&source=${encodeURIComponent(source)}` : embedUrl;
+      frame.dataset.source = source;
       frame.title = "Talk to us form";
       frame.height = "380";
-      slot.append(frame);
-      const script = document.createElement("script");
-      script.src = "https://tally.so/widgets/embed.js";
-      script.onload = () => window.Tally ? window.Tally.loadEmbeds() : (frame.src = embedUrl);
-      // If Tally's script can't load (blocked or offline), email instead.
-      script.onerror = () => {
-        dialog.close();
-        slot.replaceChildren();
-        window.location.href = "mailto:jay@oncer.dev";
-      };
-      document.head.append(script);
+      slot.replaceChildren(frame);
+      if (!script) {
+        script = document.createElement("script");
+        script.src = "https://tally.so/widgets/embed.js";
+        script.onload = () => { script.loaded = true; load($("iframe", slot)); };
+        // If Tally's script can't load (blocked or offline), email instead.
+        script.onerror = () => {
+          dialog.close();
+          slot.replaceChildren();
+          script = null;
+          window.location.href = "mailto:jay@oncer.dev";
+        };
+        document.head.append(script);
+      } else if (script.loaded) load(frame);
     }
     smooth.stop(); // the page behind stays put while the form is open
     dialog.showModal();
@@ -144,6 +133,7 @@ const smooth = (() => {
     }
     if (!data || typeof data.event !== "string") return;
     if (data.event === "Tally.FormSubmitted") {
+      submitted = true;
       setReceipt("committed");
       slot.hidden = true;
       $(".modal__sub", dialog).hidden = true;
@@ -455,7 +445,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Only on a page that is visible at load: a background tab shows everything in place.
   if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
   const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
+    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, :scope > .plans > *, :scope > .plans__note, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {
@@ -518,13 +508,13 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 })();
 
 
-// Nav "Talk to us" stays hidden while the hero's own button is on screen; "See how it
+// Nav "Talk to us" stays hidden while the hero's buttons are on screen; "See how it
 // works" scrolls to the How section (instantly under reduced motion).
 (() => {
   const navCta = document.querySelector("[data-nav-cta]");
-  const heroCta = document.querySelector("[data-hero-cta]");
+  const heroCtas = [...document.querySelectorAll("[data-hero-cta]")];
   const closeCta = document.querySelector(".receipt__btn");
-  if (navCta && heroCta && "IntersectionObserver" in window) {
+  if (navCta && heroCtas.length && "IntersectionObserver" in window) {
     const nav = document.querySelector(".nav");
     const set = (inView) => {
       if (inView) { navCta.setAttribute("data-hidden", ""); navCta.setAttribute("tabindex", "-1"); navCta.setAttribute("aria-hidden", "true"); }
@@ -532,12 +522,12 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     };
     set(true);
     const top = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
-    const showing = new Map([[heroCta, true]]);
+    const showing = new Map(heroCtas.map((el) => [el, true]));
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => showing.set(e.target, e.isIntersecting));
       set([...showing.values()].some(Boolean));
     }, { rootMargin: `-${top}px 0px 0px 0px` });
-    io.observe(heroCta);
+    heroCtas.forEach((el) => io.observe(el));
     if (closeCta) io.observe(closeCta);
   }
   const how = document.querySelector(".hero__how");
