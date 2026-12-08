@@ -2,3 +2,8 @@ node_modules/
 .DS_Store
 .shots/
 README.md
+
+# Brand and social images: kept locally, not published
+assets/brand/
+assets/linkedin/
+assets/x/
