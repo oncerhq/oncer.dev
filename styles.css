@@ -1443,40 +1443,6 @@ html.motion .how__panel.is-fast.is-armed .a {
 .bench__link { display: inline-block; margin-top: 14px; color: var(--ink-2); font-size: 15px; text-decoration: none; text-underline-offset: 3px; }
 .bench__link:hover { color: var(--ink); text-decoration: underline; }
 
-/* What your retry logic misses: four scenario cards, 2x2 from 960px. Each card is a light
-   card (as in the teams section) with the scenario, then two halves side by side: your
-   retry logic and Oncer, each a step line, mini record rows and the result chip. The
-   halves share rows, so step lines, records and chips line up across them. */
-.scn { display: grid; gap: 16px; }
-@media (min-width: 960px) { .scn { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; } }
-.scn__card { display: flex; flex-direction: column; min-width: 0; padding: 22px 24px 24px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
-@media (max-width: 520px) { .scn__card { padding: 20px; } }
-.scn__label { margin: 0; color: var(--faint); font: 500 12.5px/1.5 var(--mono); }
-.scn__desc { margin: 4px 0 0; color: var(--ink); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
-.scn__halves { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 24px; flex: 1; margin-top: 18px; }
-.scn__half { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; min-width: 0; }
-.scn__half--oncer { margin-left: -12px; padding-left: 12px; border-left: 1px solid var(--rule); }
-.scn__cap { display: flex; align-items: center; gap: 6px; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--ink); color: var(--faint); font: 500 11px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-.scn__half--oncer .scn__cap { color: var(--ink); }
-.scn__half--oncer .scn__cap svg { color: var(--committed); }
-.scn__step { margin: 8px 0 0; color: var(--muted); font: 12px/1.5 var(--mono); }
-.scn__rows { align-self: start; margin-top: 8px; }
-.scn .row { grid-template-columns: minmax(0, 1fr); min-height: 30px; padding: 0 8px; }
-.scn .row:first-child { border-top: 1px solid var(--rule); }
-.scn__none { min-height: 1px; }
-.scn__by { align-self: start; margin: 8px 0 0; color: var(--ink-2); font: 12.5px/1.5 var(--mono); }
-.scn__res { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 0; }
-.scn__res .stack { justify-items: start; }
-.scn__guess { min-width: 2.4em; text-align: center; }
-.scn__then { color: var(--muted); font: 12.5px/1.5 var(--mono); }
-/* Narrow: each card's halves stack, your retry logic above Oncer. */
-@media (max-width: 520px) {
-  .scn__halves { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 18px; }
-  .scn__half { display: flex; flex-direction: column; }
-  .scn__half--oncer { margin-left: 0; padding-left: 0; border-left: 0; }
-  .scn__rows, .scn__by { align-self: stretch; }
-}
-
 /* Oncer for teams: two paper cards, top-aligned, equal height. Label, heading, body,
    then the action, with the buttons level. The teams card is set off by an ink border.
    On wide screens the open-source rows spread to fill the height the longer list sets. */
