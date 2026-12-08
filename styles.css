@@ -1278,10 +1278,10 @@ html.motion .sep.rv { opacity: 1; transform: scaleX(0); }
 html.motion .sep.rv-in { transition: transform .6s var(--ease); transition-delay: var(--rv-d, 0s); }
 @media (prefers-reduced-motion: no-preference) {
   .hero__visual { animation: none; }
-  html.intro :is(.hero .pill, .hero h1, .hero .lede, .hero__row, .hero .install, .hero__visual) { animation: ink-in .45s var(--ease) both; }
+  html.intro :is(.hero .pill, .hero h1, .hero .lede, .hero__row, .hero__visual) { animation: ink-in .45s var(--ease) both; }
   html.intro .hero h1 { animation-delay: .05s; }
   html.intro .hero .lede { animation-delay: .1s; }
-  html.intro .hero__row, html.intro .hero .install { animation-delay: .15s; }
+  html.intro .hero__row { animation-delay: .15s; }
     html.intro .hero__visual { animation-delay: .2s; }
   html.intro .h1-check__line path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .6s .2s var(--ease) both; }
   @keyframes ink-in { from { opacity: 0; transform: translateY(6px); } }
@@ -1430,20 +1430,22 @@ html.motion .how__panel.is-fast.is-armed .a {
   animation-delay: calc(var(--d, 0s) * .15);
 }
 
-/* Hero: two buttons, then the command to try it. The second button is an outline. */
+/* Hero: two buttons. The second is an outline. */
 .btn--ghost { border-color: var(--ink); background: transparent; color: var(--ink); }
 .btn--ghost:hover { background: var(--paper-2); }
 @media (max-width: 599px) { .hero__copy .actions { flex-direction: row; } }
 .hero__copy .actions { column-gap: 12px; }
 .hero__copy .lede { max-width: 820px; text-wrap: pretty; }
-.install { display: inline-flex; align-items: center; gap: 4px; margin: 14px 0 0; color: var(--ink-2); font: 13px/1.5 var(--mono); }
-.install code { white-space: nowrap; }
-.install__prompt { color: var(--faint); user-select: none; }
-/* The copy button keeps its size; "Copied" shows beside it, out of the flow. */
-.install__copy { position: relative; width: 28px; min-width: 0; height: 28px; margin: 0; padding: 0; border-radius: 6px; color: var(--faint); }
-.install__copy:hover { background: var(--paper-2); color: var(--ink); }
-.install__copy.is-copied { color: var(--committed); }
-.install__copied { position: absolute; left: 100%; top: 50%; margin-left: 4px; transform: translateY(-50%); color: var(--green-fg); font: 500 12px var(--mono); white-space: nowrap; opacity: 0; transition: opacity .2s var(--ease); pointer-events: none; }
+/* Under the demo card's animation: where to run it yourself. A slim row, below a hairline,
+   in the card's small muted text; the command sits in a small chip with its copy button. */
+.mock__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding: 8px 12px 8px 16px; border-top: 1px solid var(--line); color: var(--muted); font: 12.5px/1.5 var(--sans); }
+.mock__cmd { display: inline-flex; align-items: center; gap: 2px; padding: 0 1px 0 8px; border: 1px solid var(--border-strong); border-radius: 6px; color: var(--text); font: 12px/1.5 var(--mono); }
+.mock__cmd code { white-space: nowrap; }
+/* The copy button keeps its size; "Copied" shows beside the chip, out of the flow. */
+.install__copy { position: relative; width: 24px; min-width: 0; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--faint); }
+.install__copy:hover { background: var(--raise); color: var(--text); }
+.install__copy.is-copied { color: var(--green-fg); }
+.install__copied { position: absolute; left: 100%; top: 50%; margin-left: 8px; transform: translateY(-50%); color: var(--green-fg); font: 500 12px var(--mono); white-space: nowrap; opacity: 0; transition: opacity .2s var(--ease); pointer-events: none; }
 .install__copy.is-copied .install__copied { opacity: 1; }
 
 /* Hero on a short desktop screen (a 13-inch laptop): headline on one line and
@@ -1454,7 +1456,6 @@ html.motion .how__panel.is-fast.is-armed .a {
   .hero__copy h1 { margin-top: 14px; }
   .hero__copy .lede { margin-top: 16px; }
   .hero__copy .hero__row { margin-top: 20px; }
-  .install { margin-top: 10px; }
 }
 
 /* Top bar: Docs, GitHub with its version. */
