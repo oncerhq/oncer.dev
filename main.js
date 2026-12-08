@@ -49,8 +49,15 @@ const smooth = (() => {
   else window.scrollTo(0, 0);
   function create() {
     if (lenis || reduce.matches || typeof window.Lenis !== "function") return;
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false, autoRaf: true });
+    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false, autoRaf: true, autoResize: true });
   }
+  // Lenis keeps the page height to know where the bottom is. Its own observer watches the
+  // window and the document; on top of that, re-measure whenever the content changes size
+  // (fonts arriving, sections growing), so the wheel always reaches the real bottom.
+  const resize = () => { if (lenis) lenis.resize(); };
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(document.getElementById("main") || document.body);
+  if (document.fonts) document.fonts.ready.then(resize);
+  window.addEventListener("load", resize);
   function destroy() {
     if (lenis) { lenis.destroy(); lenis = null; }
   }
@@ -60,6 +67,7 @@ const smooth = (() => {
     get lenis() { return lenis; },
     stop() { if (lenis) lenis.stop(); },
     start() { if (lenis) lenis.start(); },
+    resize,
   };
 })();
 
@@ -95,6 +103,7 @@ const glide = { active: false };
       frame.dataset.tallySrc = source ? `${embedUrl}&source=${encodeURIComponent(source)}` : embedUrl;
       frame.dataset.source = source;
       frame.title = "Talk to us form";
+      frame.addEventListener("load", smooth.resize); // the embed can shift layout as it loads
       frame.height = "380";
       slot.replaceChildren(frame);
       if (!script) {
@@ -369,7 +378,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   const nav = $(".nav");
   const HOLD = 700;
   const entries = $$("[data-rail]").map((label) => ({ label, section: label.closest("section"), visible: false, since: 0, timer: 0 }));
-  const railEnd = $("[data-rail-end]"); // the teams cards: the tick sits level with their bottom edge
+  const railEnd = $("[data-rail-end]"); // the offer under the teams cards: the tick sits in the space below it
   if (!entries.length) return;
 
   function place() {
@@ -378,7 +387,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     const base = main.getBoundingClientRect().top;
     const hero = $(".hero", main) || entries[0].label;
     const top = hero.getBoundingClientRect().top + 8 - base;
-    const end = railEnd.getBoundingClientRect().bottom - base - 8;
+    const end = railEnd.getBoundingClientRect().bottom - base + 28;
     main.style.setProperty("--rail-top", `${Math.round(top)}px`);
     main.style.setProperty("--rail-h", `${Math.max(0, Math.round(end - top))}px`);
   }

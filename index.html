@@ -28,10 +28,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=8de5d1fc">
+  <link rel="stylesheet" href="/styles.css?v=6e999e6f">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-  <script src="/main.js?v=55ae6e3b" defer></script>
+  <script src="/main.js?v=fb1c6b63" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq", "https://x.com/oncerhq", "https://github.com/oncerhq/oncer"]}</script>
 </head>
 <body>
@@ -384,7 +384,7 @@
     <section class="section" id="teams" aria-labelledby="teams-title">
       <p class="rl" data-rail data-state="pending"><span class="rl__num">06</span><span class="rl__label">for teams</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="teams-title">Oncer for teams</h2>
-      <div class="plans" data-rail-end>
+      <div class="plans">
         <article class="plan plan--light">
           <p class="plan__label">Open source</p>
           <h3 class="plan__title">Run it yourself.</h3>
@@ -395,21 +395,19 @@
           </dl>
           <div class="plan__act"><a class="btn btn--ghost" href="https://github.com/oncerhq/oncer">View on GitHub</a></div>
         </article>
-        <article class="plan plan--dark">
+        <article class="plan plan--teams">
           <p class="plan__label">For teams <span class="tag" data-tone="blue">Early access</span></p>
           <h3 class="plan__title">We run it with you.</h3>
-          <div class="plan__body">
-            <dl class="rec plan__rows">
-              <div><dt>setup</dt><dd>we do it, on your systems</dd></div>
-              <div><dt>lookups</dt><dd>written and maintained for each system you write to</dd></div>
-              <div><dt>ledger</dt><dd>hosted, with a queue for unclear outcomes <span class="tag plan__chip" data-tone="blue">IN_FLIGHT</span></dd></div>
-              <div><dt>support</dt><dd>direct, from the person who built it</dd></div>
-            </dl>
-            <p class="plan__note">Not sure how often this happens to you? We'll run Oncer alongside your agent on one system, without blocking anything, and tell you how many writes ended unclear or would have been duplicated.</p>
-          </div>
+          <dl class="rec plan__rows">
+            <div><dt>setup</dt><dd>we do it, on your systems</dd></div>
+            <div><dt>lookups</dt><dd>written and maintained for each system you write to</dd></div>
+            <div><dt>ledger</dt><dd>hosted, with a queue for <span class="nowrap"><span class="plan__long">unclear outcomes</span><span class="plan__short">unclear writes</span> <span class="tag" data-tone="blue">IN_FLIGHT</span></span></dd></div>
+            <div><dt>support</dt><dd>direct, from the person who built it</dd></div>
+          </dl>
           <div class="plan__act"><a class="btn btn--primary" href="mailto:jay@oncer.dev" data-talk="teams-section" data-teams-cta>Talk to us</a></div>
         </article>
       </div>
+      <p class="plans__offer" data-rail-end>Not sure how often this happens to you? We'll run Oncer alongside your agent on one system, without blocking anything, and tell you how many writes ended unclear or would have been duplicated.</p>
     </section>
 
   </main>

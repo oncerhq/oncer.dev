@@ -958,7 +958,7 @@ html:has(.modal[open]) { overflow: hidden; }
 }
 
 /* Dark cards: the hero demo, the How-it-works panel, the snippets. Same inner design, dark tokens. */
-.mock, .hp, .tile__code, .plan--dark {
+.mock, .hp, .tile__code {
   --surface: #141312;
   --surface-2: #1d1c19;
   --raise: rgba(255, 255, 255, 0.05);
@@ -1293,7 +1293,7 @@ html.motion .sep.rv-in { transition: transform .6s var(--ease); transition-delay
 
 /* Fixes: [hidden] beats display rules; the panel stays a dark card; dark cards invert --bg too. */
 [hidden] { display: none !important; }
-.mock, .hp, .tile__code, .plan--dark { --bg: #141312; }
+.mock, .hp, .tile__code { --bg: #141312; }
 .hp.surface { padding: 22px; border-radius: 12px; background: var(--surface); box-shadow: var(--card-shadow); }
 
 /* Contrast (WCAG AA): status text on paper uses a slightly deeper shade of its colour;
@@ -1467,31 +1467,34 @@ html.motion .how__panel.is-fast.is-armed .a {
 .bench__link { display: inline-block; margin-top: 14px; color: var(--ink-2); font-size: 15px; text-decoration: none; text-underline-offset: 3px; }
 .bench__link:hover { color: var(--ink); text-decoration: underline; }
 
-/* Oncer for teams: a paper card and a dark card (the demo panel's), equal height.
-   Label, heading, ledger record rows, then the action at the bottom, level in both. */
+/* Oncer for teams: two paper cards, equal height, sized to their content. Label,
+   heading, ledger record rows, then the action at the bottom, level in both. The teams
+   card is set off by an ink border. Under them, the offer, on a 3px accent line. */
 .plans { display: grid; gap: 24px; }
-@media (min-width: 760px) {
+@media (min-width: 960px) {
   .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr auto; column-gap: 24px; row-gap: 0; }
   .plan { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
 }
-.plan { display: flex; flex-direction: column; padding: 28px; border-radius: 12px; }
-@media (max-width: 520px) { .plan { padding: 22px 20px; } }
-.plan--light { border: 1px solid var(--rule); background: var(--paper); }
-.plan--dark { border: 1px solid transparent; } /* same box as the light card, so the two actions line up exactly */
+.plan { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+/* 2px border, 1px less padding: the same content box as the other card, so the actions line up. */
+.plan--teams { padding: 27px; border: 2px solid var(--ink); }
+@media (max-width: 520px) { .plan { padding: 22px 20px; } .plan--teams { padding: 21px 19px; } }
 .plan__label { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--faint); font: 500 11.5px/22px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-.plan__title { margin: 10px 0 0; color: var(--text); font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+.plan--teams .plan__label { color: var(--ink); }
+.plan__title { margin: 10px 0 0; color: var(--ink); font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
 /* Record rows, as in the How panel's ledger record: mono key, value beside it, hairlines between. */
-.plan__rows { gap: 0; margin: 20px 0 0; border-top: 1px solid var(--line); }
-.plan__rows > div { grid-template-columns: 8ch minmax(0, 1fr); padding: 11px 0; border-bottom: 1px solid var(--line); }
+.plan__rows { gap: 0; margin: 20px 0 0; border-top: 1px solid var(--rule); }
+.plan__rows > div { grid-template-columns: 8ch minmax(0, 1fr); padding: 11px 0; border-bottom: 1px solid var(--rule); }
 .plan__rows dt { color: var(--faint); font: 12.5px/1.5 var(--mono); }
-.plan__rows dd { color: var(--text); font: 15px/1.5 var(--sans); overflow-wrap: normal; }
-.plan__rows .plan__chip { display: table; margin-top: 6px; } /* the chip on its own line, under the value */
-.plan__note { margin: 20px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--raise); color: var(--text); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+.plan__rows dd { color: var(--ink); font: 15px/1.5 var(--sans); overflow-wrap: normal; }
+/* The status chip stays on the line of the words before it; on a narrow screen the
+   shorter wording keeps them on one line. */
+.plan__rows dd .tag { margin-left: 4px; vertical-align: 1px; }
+.plan__short { display: none; }
+@media (max-width: 520px) { .plan__long { display: none; } .plan__short { display: inline; } }
 .plan__act { margin-top: auto; padding-top: 28px; }
-/* The dark card's primary button: inverted, paper on dark. */
-.plan--dark .btn--primary { background: var(--paper); color: var(--ink); }
-.plan--dark .btn--primary:hover { background: var(--committed); color: var(--paper); }
-.plan--dark :focus-visible { outline-color: var(--paper); }
+.plans__offer { margin: 24px 0 0; padding: 2px 0 2px 20px; border-left: 3px solid var(--committed); max-width: none; color: var(--ink-2); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
+@media (min-width: 960px) { .plans__offer { margin-top: 32px; padding-right: 20%; } }
 
 /* Footer: licence, email, LinkedIn and X; wraps on a narrow screen. */
 .footer a.footer__license { font: 13px var(--mono); }
