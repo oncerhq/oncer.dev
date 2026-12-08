@@ -1495,14 +1495,14 @@ html.motion .how__panel.is-fast.is-armed .a {
 .plan__list li { padding: 11px 0; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 /* The list ends without a closing hairline; the invitation under it reads as a message, not a row. */
 .plan__list li:last-child { border-bottom: 0; }
+.plan__soon { margin: 12px 0 0; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
 .plan__invite { margin: 22px 0 0; color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
 .plan__act { margin-top: auto; padding-top: 24px; }
 .plan--teams .plan__body + .plan__act { padding-top: 16px; }
-.plan__fine { margin: 12px 0 0; color: var(--faint); font-size: 13px; line-height: 1.5; }
 @media (min-width: 960px) {
-  /* Shared rows: label, heading, body, button, fine print. The body row takes the spare height. */
-  .plans { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr auto auto; column-gap: 24px; row-gap: 0; align-items: start; }
-  .plan { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+  /* Shared rows: label, heading, body, button. The body row takes the spare height. */
+  .plans { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: auto auto 1fr auto; column-gap: 24px; row-gap: 0; align-items: start; }
+  .plan { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
   #teams > h2 + .plans { margin-top: 28px; }
 }
 
