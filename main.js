@@ -586,7 +586,20 @@ $$("a[data-glide]").forEach((link) => link.addEventListener("click", (e) => {
   if (!target) return;
   e.preventDefault();
   const fromKeyboard = e.detail === 0;
-  const landing = target.getBoundingClientRect().top + window.scrollY + window.innerHeight;
+  // Where to stop: the target's top under the nav (its scroll-margin-top). A target with
+  // data-glide-fit goes a little further if that brings the named part fully into view,
+  // as long as the target's heading stays clear of the nav.
+  let dest = target.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+  const fit = target.dataset.glideFit && $(target.dataset.glideFit, target);
+  const navH = $(".nav") ? $(".nav").offsetHeight : 0;
+  if (fit && fit.offsetHeight + navH + 24 < window.innerHeight) { // only when it can fit at all
+    const heading = $("h2", target) || target;
+    const show = fit.getBoundingClientRect().bottom + window.scrollY + 24 - window.innerHeight;
+    const most = heading.getBoundingClientRect().top + window.scrollY - navH - 24;
+    dest = Math.max(dest, Math.min(show, most));
+  }
+  dest = Math.max(0, Math.min(dest, document.documentElement.scrollHeight - window.innerHeight));
+  const landing = dest + window.innerHeight;
   $$(".rv").forEach((el) => { if (el.getBoundingClientRect().top + window.scrollY < landing) el.classList.remove("rv"); });
 
   let timer = 0;
@@ -594,6 +607,7 @@ $$("a[data-glide]").forEach((link) => link.addEventListener("click", (e) => {
     if (!glide.active) return;
     glide.active = false;
     clearTimeout(timer);
+    document.documentElement.classList.remove("is-gliding");
     document.dispatchEvent(new CustomEvent("glide:end", { detail: { target } }));
     if (fromKeyboard) {
       if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
@@ -601,11 +615,14 @@ $$("a[data-glide]").forEach((link) => link.addEventListener("click", (e) => {
     }
   };
   glide.active = true;
+  // Pinned blocks (the How panel) scroll with the page during a glide, so passing them
+  // doesn't look like a stop. The section keeps its height, so nothing else moves.
+  document.documentElement.classList.add("is-gliding");
   document.dispatchEvent(new CustomEvent("glide:start", { detail: { target } }));
   const lenis = smooth.lenis;
   if (lenis) {
     const duration = 0.9;
-    lenis.scrollTo(target, {
+    lenis.scrollTo(dest, {
       duration,
       easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic: fast start, gentle stop
       force: true, // even if Lenis was stopped, e.g. by the modal
@@ -615,7 +632,7 @@ $$("a[data-glide]").forEach((link) => link.addEventListener("click", (e) => {
     timer = setTimeout(end, duration * 1000 + 300);
   } else {
     // Reduced motion (or Lenis missing): the browser's own jump, made here, at once.
-    target.scrollIntoView({ block: "start" });
+    window.scrollTo(0, dest);
     end();
   }
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);

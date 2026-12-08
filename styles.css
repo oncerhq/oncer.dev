@@ -1363,6 +1363,8 @@ html.js .nav__cta[data-hidden] { opacity: 0; pointer-events: none; }
 #how, #teams { scroll-margin-top: 64px; }
 /* After a keyboard jump the section takes focus (so Tab carries on from there); no ring on the whole section. */
 #how:focus, #teams:focus { outline: none; }
+/* During an in-page glide the How panel scrolls with the page instead of pinning. */
+html.js.is-gliding .how__pin { position: relative; top: auto; }
 
 .footer a.footer__email { font: 13px var(--mono); }
 
