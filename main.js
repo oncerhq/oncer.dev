@@ -70,13 +70,7 @@ const smooth = (() => {
   if (!dialog || !embedUrl || typeof dialog.showModal !== "function") return; // keep the plain link
 
   const slot = $("[data-form-slot]", dialog);
-  const receipt = $("[data-receipt]");
-  const setReceipt = (state) => {
-    if (!receipt || receipt.dataset.state === "committed") return;
-    receipt.dataset.state = state;
-    $$(".rc", receipt).forEach((chip) => chip.setAttribute("aria-hidden", String(!chip.classList.contains(`rc--${state}`))));
-  };
-  dialog.addEventListener("close", () => { setReceipt("pending"); smooth.start(); });
+  dialog.addEventListener("close", () => smooth.start());
   const thanks = $("[data-thanks]", dialog);
 
   let script = null, submitted = false;
@@ -115,7 +109,6 @@ const smooth = (() => {
     // Focus the dialog itself (the form's fields live in Tally's iframe), so nothing
     // inside shows a ring until the keyboard moves; Tab goes to Close, then the form.
     dialog.focus({ preventScroll: true });
-    setReceipt("inflight");
   }
 
   $$("[data-talk]").forEach((link) => link.addEventListener("click", open));
@@ -134,7 +127,6 @@ const smooth = (() => {
     if (!data || typeof data.event !== "string") return;
     if (data.event === "Tally.FormSubmitted") {
       submitted = true;
-      setReceipt("committed");
       slot.hidden = true;
       $(".modal__sub", dialog).hidden = true;
       $("#modal-title", dialog).hidden = true;
@@ -352,29 +344,31 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 //   PENDING    the section isn't being read yet
 //   IN_FLIGHT  the section is being read: its heading has risen above 65% of the
 //              viewport; only one at a time (the first such section not yet committed)
-//   COMMITTED  the section's bottom has passed 35% of the viewport
-// Scrolling back up reverses it. Every change is meant to be seen: a label that comes into
+//   COMMITTED  the section's bottom has passed 35% of the viewport, or the page is
+//              scrolled to its end with the whole section above the bottom edge (the
+//              last section can never pass 35%)
+// Scrolling back up reverses it. A label on screen moves one state at a time. Every change is meant to be seen: a label that comes into
 // view starts as PENDING, and a label holds each state for at least 700ms before it moves
 // on (the tags crossfade over 300ms). A label that fades in on scroll counts as in view
 // only once its fade has ended, so its PENDING is seen for the full 700ms too. On desktop the labels are sticky in the margin, so
 // they stay on screen while their section is read; a 1px line joins them, from the hero
-// down to the receipt card.
+// down to the end of the last section.
 (() => {
   const main = $("#main");
   const rail = $(".rail", main);
   const nav = $(".nav");
   const HOLD = 700;
   const entries = $$("[data-rail]").map((label) => ({ label, section: label.closest("section"), visible: false, since: 0, timer: 0 }));
-  const receipt = $("[data-receipt]");
+  const railEnd = $("[data-rail-end]");
   if (!entries.length) return;
 
   function place() {
     if (nav) document.documentElement.style.setProperty("--nav-h", `${nav.offsetHeight}px`);
-    if (!rail || !receipt) return;
+    if (!rail || !railEnd) return;
     const base = main.getBoundingClientRect().top;
     const hero = $(".hero", main) || entries[0].label;
     const top = hero.getBoundingClientRect().top + 8 - base;
-    const end = receipt.getBoundingClientRect().top - base - 12; // the tick sits level with its top rule
+    const end = railEnd.getBoundingClientRect().bottom - base - 12; // the tick sits level with its last line
     main.style.setProperty("--rail-top", `${Math.round(top)}px`);
     main.style.setProperty("--rail-h", `${Math.max(0, Math.round(end - top))}px`);
   }
@@ -382,6 +376,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Where each label should be, from scroll position alone.
   function targets() {
     const vh = window.innerHeight;
+    const atEnd = window.scrollY + vh >= document.documentElement.scrollHeight - 2;
     let reading = false;
     return entries.map(({ section }) => {
       const r = section.getBoundingClientRect();
@@ -389,7 +384,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
       const onScreen = seen >= 0.3 * Math.min(r.height, vh);
       const heading = $("h2", section);
       const started = (heading || section).getBoundingClientRect().top < vh * 0.65;
-      if (r.bottom < vh * 0.35) return { state: "committed", onScreen };
+      if (r.bottom < vh * 0.35 || (atEnd && r.bottom <= vh)) return { state: "committed", onScreen };
       if (started && !reading) { reading = true; return { state: "inflight", onScreen }; }
       return { state: "pending", onScreen };
     });
@@ -423,7 +418,10 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
         e.timer = setTimeout(schedule, wait + 5);
         return;
       }
-      label.dataset.state = t.state;
+      // One step at a time, so PENDING -> COMMITTED is always seen through IN_FLIGHT.
+      const order = ["pending", "inflight", "committed"];
+      const from = order.indexOf(label.dataset.state), to = order.indexOf(t.state);
+      label.dataset.state = order[from + Math.sign(to - from)];
       e.since = now;
       clearTimeout(e.timer);
       e.timer = setTimeout(schedule, HOLD + 5); // re-check once this state has been held
@@ -445,7 +443,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Only on a page that is visible at load: a background tab shows everything in place.
   if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
   const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, :scope > .plans > *, :scope > .plans__note, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
+    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, :scope > .plans > *, :scope > .plans__note, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {
@@ -508,50 +506,52 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 })();
 
 
-// Nav "Talk to us" stays hidden while the hero's buttons are on screen; "See how it
-// works" scrolls to the How section (instantly under reduced motion).
+// Nav "Talk to us" stays hidden while the hero's buttons or the teams section's own
+// "Talk to us" are on screen.
 (() => {
   const navCta = document.querySelector("[data-nav-cta]");
-  const heroCtas = [...document.querySelectorAll("[data-hero-cta]")];
-  const closeCta = document.querySelector(".receipt__btn");
-  if (navCta && heroCtas.length && "IntersectionObserver" in window) {
-    const nav = document.querySelector(".nav");
-    const set = (inView) => {
-      if (inView) { navCta.setAttribute("data-hidden", ""); navCta.setAttribute("tabindex", "-1"); navCta.setAttribute("aria-hidden", "true"); }
-      else { navCta.removeAttribute("data-hidden"); navCta.removeAttribute("tabindex"); navCta.removeAttribute("aria-hidden"); }
-    };
-    set(true);
-    const top = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
-    const showing = new Map(heroCtas.map((el) => [el, true]));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => showing.set(e.target, e.isIntersecting));
-      set([...showing.values()].some(Boolean));
-    }, { rootMargin: `-${top}px 0px 0px 0px` });
-    heroCtas.forEach((el) => io.observe(el));
-    if (closeCta) io.observe(closeCta);
-  }
-  const how = document.querySelector(".hero__how");
-  const target = document.getElementById("how");
-  if (how && target) how.addEventListener("click", (e) => {
-    e.preventDefault();
-    // #how's scroll-margin-top clears the sticky top bar; Lenis and the browser both honour it.
-    // Everything between here and the landing screen is shown in its final state first,
-    // so the glide never passes blank space; the How section holds step 1 still until
-    // arrival, then plays it compressed.
-    const landing = target.getBoundingClientRect().top + window.scrollY + window.innerHeight;
-    $$(".rv").forEach((el) => { if (el.getBoundingClientRect().top + window.scrollY < landing) el.classList.remove("rv"); });
-    if (smooth.lenis) {
-      document.dispatchEvent(new CustomEvent("how:glide"));
-      smooth.lenis.scrollTo(target, {
-        duration: 0.9,
-        easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic: fast start, gentle stop
-        onComplete: () => document.dispatchEvent(new CustomEvent("how:arrive")),
-      });
-    } else {
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    }
-    // No #how in the URL, so a refresh after the glide opens at the hero again.
-    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
-  });
+  const ctas = [...document.querySelectorAll("[data-hero-cta], [data-teams-cta]")];
+  if (!navCta || !ctas.length || !("IntersectionObserver" in window)) return;
+  const nav = document.querySelector(".nav");
+  const set = (inView) => {
+    if (inView) { navCta.setAttribute("data-hidden", ""); navCta.setAttribute("tabindex", "-1"); navCta.setAttribute("aria-hidden", "true"); }
+    else { navCta.removeAttribute("data-hidden"); navCta.removeAttribute("tabindex"); navCta.removeAttribute("aria-hidden"); }
+  };
+  set(true);
+  const top = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+  const showing = new Map(ctas.map((el) => [el, el.hasAttribute("data-hero-cta")]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => showing.set(e.target, e.isIntersecting));
+    set([...showing.values()].some(Boolean));
+  }, { rootMargin: `-${top}px 0px 0px 0px` });
+  ctas.forEach((el) => io.observe(el));
 })();
+
+// In-page links ([data-glide], e.g. "Oncer for teams" -> #teams): a real anchor, so it
+// works without JavaScript. With it, Lenis glides there in 0.9s (instantly under reduced
+// motion). The target's scroll-margin-top clears the sticky top bar; Lenis and the browser
+// both honour it. Everything between here and the landing screen is shown in its final
+// state first, so the glide never passes blank space and nothing on arrival is still
+// waiting to fade in. Arriving at #how, the How section holds step 1 still until
+// arrival, then plays it compressed.
+$$("a[data-glide]").forEach((link) => link.addEventListener("click", (e) => {
+  const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+  if (!target) return;
+  e.preventDefault();
+  const landing = target.getBoundingClientRect().top + window.scrollY + window.innerHeight;
+  $$(".rv").forEach((el) => { if (el.getBoundingClientRect().top + window.scrollY < landing) el.classList.remove("rv"); });
+  const isHow = target.id === "how";
+  if (smooth.lenis) {
+    if (isHow) document.dispatchEvent(new CustomEvent("how:glide"));
+    smooth.lenis.scrollTo(target, {
+      duration: 0.9,
+      easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic: fast start, gentle stop
+      onComplete: () => { if (isHow) document.dispatchEvent(new CustomEvent("how:arrive")); },
+    });
+  } else {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  // No hash in the URL, so a refresh after the glide opens at the hero again.
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+}));

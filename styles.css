@@ -825,9 +825,6 @@ html.js .how__pin > .how__panel { display: none; }
 .code .panel pre { padding: 0; }
 
 /* Closing: quiet, same button as the hero. */
-.section--close h2 { font-size: 30px; color: var(--text); }
-.close__text { margin: 10px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
-.close .btn { margin-top: 20px; }
 
 /* "Talk to us" modal: dark in both site themes, emerald accent (the Tally form theme is dark to match). */
 .modal {
@@ -998,8 +995,6 @@ h1 { font-size: 42px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03
 @media (min-width: 960px) { h1 { font-size: 72px; } }
 .section h2 { font-size: 30px; font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; }
 @media (min-width: 960px) { .section h2 { font-size: 40px; } }
-.section--close h2 { font-size: 30px; }
-@media (min-width: 960px) { .section--close h2 { font-size: 40px; } }
 
 /* The page grid: on desktop a margin column sits left of the content. */
 @media (min-width: 1100px) {
@@ -1153,7 +1148,7 @@ h1 { font-size: 42px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03
   .rl__chip { justify-items: end; margin-top: 4px; }
 }
 
-/* The margin rule: green, from the hero to the receipt, with a tick at the end. */
+/* The margin rule: green, from the hero to the end of the last section, with a tick at the end. */
 .rail { display: none; }
 @media (min-width: 1100px) {
   #main { position: relative; }
@@ -1271,22 +1266,6 @@ html.js .how__pin > .how__stage { display: none; }
 .tile__copy:hover { background: var(--paper-2); color: var(--ink); }
 .tile__copy.is-copied { color: var(--committed); }
 
-/* Closing: a printed receipt. */
-.section--close .close { display: grid; justify-items: start; text-align: left; }
-.receipt { width: 100%; max-width: 520px; margin-top: 32px; padding: 6px 0 22px; border-top: 1px dashed var(--ink-2); border-bottom: 1px dashed var(--ink-2); font-family: var(--mono); }
-.receipt__rows { margin: 0 0 20px; font: 13.5px/1.5 var(--mono); }
-.receipt__rows > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--rule); }
-.receipt__rows dt { color: var(--faint); }
-.receipt__rows dd { margin: 0; color: var(--ink); text-align: right; }
-.receipt__status { justify-items: end; }
-.rc { opacity: 0; transition: opacity .2s var(--ease); }
-.receipt[data-state="pending"] .rc--pending,
-.receipt[data-state="inflight"] .rc--inflight,
-.receipt[data-state="committed"] .rc--committed { opacity: 1; }
-.receipt[data-state="pending"]:has(.receipt__btn:hover, .receipt__btn:focus-visible) .rc--pending { opacity: 0; }
-.receipt[data-state="pending"]:has(.receipt__btn:hover, .receipt__btn:focus-visible) .rc--inflight { opacity: 1; }
-.section--close .close__text { max-width: 520px; text-wrap: pretty; margin-top: 20px; color: var(--ink-2); font-size: 17px; }
-.close .btn { margin-top: 0; }
 
 /* Footer */
 .footer__inner { border-color: var(--rule); color: var(--faint); }
@@ -1309,14 +1288,13 @@ html.motion .sep.rv-in { transition: transform .6s var(--ease); transition-delay
   @keyframes draw { to { stroke-dashoffset: 0; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tag, .rl__chip .tag, .rc { transition: none; }
+  .tag, .rl__chip .tag { transition: none; }
 }
 
 /* Fixes: [hidden] beats display rules; the panel stays a dark card; dark cards invert --bg too. */
 [hidden] { display: none !important; }
 .mock, .hp, .tile__code { --bg: #141312; }
 .hp.surface { padding: 22px; border-radius: 12px; background: var(--surface); box-shadow: var(--card-shadow); }
-.receipt__btn { font-family: var(--sans); }
 
 /* Contrast (WCAG AA): status text on paper uses a slightly deeper shade of its colour;
    dots, rules, bars and big numbers keep the exact status colours. */
@@ -1380,14 +1358,11 @@ html.motion .sep.rv-in { transition: transform .6s var(--ease); transition-delay
 .nav__cta:hover { background: var(--ink); color: var(--paper); }
 html.js .nav__cta[data-hidden] { opacity: 0; pointer-events: none; }
 
-/* Hero: secondary text link beside the button; stacked under it on mobile. */
 .hero__copy .actions { align-items: center; column-gap: 24px; row-gap: 14px; }
-.hero__how { color: var(--ink-2); font-size: 15px; text-decoration: none; text-underline-offset: 3px; }
-.hero__how:hover { color: var(--ink); text-decoration: underline; }
 @media (max-width: 599px) { .hero__copy .actions { flex-direction: column; align-items: flex-start; } }
-#how { scroll-margin-top: 64px; }
+#how, #teams { scroll-margin-top: 64px; }
 
-/* Email stays visible: under the receipt button and in the footer. */
+/* Email stays visible: under the teams section's button and in the footer. */
 .close__email { margin: 12px 0 0; color: var(--ink-2); font: 15px var(--sans); }
 .close__email a { color: var(--ink); text-underline-offset: 3px; }
 .footer a.footer__email { font: 13px var(--mono); }
@@ -1506,6 +1481,7 @@ html.motion .how__panel.is-fast.is-armed .a {
 .plan__act { padding-top: 24px; }
 .plan__link { display: inline-flex; align-items: center; gap: 6px; height: 44px; color: var(--ink-2); font-size: 15px; text-decoration: none; text-underline-offset: 3px; }
 .plan__link:hover { color: var(--ink); text-decoration: underline; }
+.plans__note + .plans__note { margin-top: 16px; }
 .plans__note { max-width: 60ch; margin: 32px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
 @media (min-width: 960px) { .plans__note { margin-top: 40px; } }
 
