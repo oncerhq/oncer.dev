@@ -378,7 +378,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   const nav = $(".nav");
   const HOLD = 700;
   const entries = $$("[data-rail]").map((label) => ({ label, section: label.closest("section"), visible: false, since: 0, timer: 0 }));
-  const railEnd = $("[data-rail-end]"); // the offer under the teams cards: the tick sits in the space below it
+  const railEnd = $("[data-rail-end]"); // the teams cards: the tick sits in the space below them
   if (!entries.length) return;
 
   function place() {
