@@ -63,6 +63,13 @@ const smooth = (() => {
   };
 })();
 
+// While an in-page link glides the page (see "In-page links" below), nothing driven by
+// scroll position runs: the How section keeps its step, the play-once demos don't start
+// and the ledger labels wait. So the sections passed on the way can't change the page's
+// height (which would move the destination) or add work to the glide's frames. Each one
+// catches up on "glide:end".
+const glide = { active: false };
+
 // --- "Talk to us" modal (Tally) -----------------------------------------------
 (() => {
   const dialog = $("#talk");
@@ -291,27 +298,30 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // The section's height depends on the pinned block's height.
   new ResizeObserver(() => how.style.setProperty("--pin-h", `${pin.offsetHeight}px`)).observe(pin);
 
-  let active = -1, queued = false, listening = false, visible = false, gliding = false;
+  let active = -1, queued = false, listening = false, visible = false;
   function set(n, play) {
     if (n === active) return;
     active = n;
     steps.forEach((s, i) => s.classList.toggle("is-active", i === n));
     panel.dataset.step = String(n + 1);
-    if (gliding) return; // arriving by the link: the step stays finished until arrival
     panel.classList.remove("is-fast");
     if (play && motionOK.matches) startAnim(panel);
   }
-  // "See how it works": while the page glides here, the panel shows its finished state;
-  // on arrival the active step plays compressed (everything in within 0.6s).
-  document.addEventListener("how:glide", () => { gliding = true; finishAnim(panel); });
-  document.addEventListener("how:arrive", () => {
-    gliding = false;
-    if (!pinned.matches || !motionOK.matches) return;
+  // A glide holds the panel still, in its finished state. Arriving here (#how), the step
+  // for this position plays compressed (everything in within 0.6s); passing through, the
+  // step is simply brought up to date once the glide is over.
+  document.addEventListener("glide:start", () => finishAnim(panel));
+  document.addEventListener("glide:end", (e) => {
+    if (!listening) return;
+    if (e.detail.target !== how) { update(); return; }
+    update(false);
+    if (!motionOK.matches) return;
     panel.classList.add("is-fast");
     startAnim(panel);
   });
-  function update() {
+  function update(play = true) {
     queued = false;
+    if (glide.active) return;
     const rect = how.getBoundingClientRect();
     const cs = getComputedStyle(how);
     const padTop = parseFloat(cs.paddingTop), padBottom = parseFloat(cs.paddingBottom);
@@ -319,10 +329,10 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     const range = rect.height - padTop - padBottom - pin.offsetHeight;
     const p = range > 0 ? Math.min(1, Math.max(0, moved / range)) : 0;
     const n = Math.min(steps.length - 1, Math.floor(p * steps.length));
-    set(n, true);
+    set(n, play);
     bars[n].style.transform = `scaleX(${Math.min(1, p * steps.length - n)})`;
   }
-  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(() => update()); } };
   function listen(on) {
     if (on === listening) return;
     listening = on;
@@ -359,7 +369,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   const nav = $(".nav");
   const HOLD = 700;
   const entries = $$("[data-rail]").map((label) => ({ label, section: label.closest("section"), visible: false, since: 0, timer: 0 }));
-  const railEnd = $("[data-rail-end]");
+  const railEnd = $("[data-rail-end]"); // the teams cards: the tick sits level with their bottom edge
   if (!entries.length) return;
 
   function place() {
@@ -368,7 +378,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     const base = main.getBoundingClientRect().top;
     const hero = $(".hero", main) || entries[0].label;
     const top = hero.getBoundingClientRect().top + 8 - base;
-    const end = railEnd.getBoundingClientRect().bottom - base - 12; // the tick sits level with its last line
+    const end = railEnd.getBoundingClientRect().bottom - base - 8;
     main.style.setProperty("--rail-top", `${Math.round(top)}px`);
     main.style.setProperty("--rail-h", `${Math.max(0, Math.round(end - top))}px`);
   }
@@ -393,6 +403,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   let queued = false;
   function update() {
     queued = false;
+    if (glide.active) return;
     const now = performance.now();
     const top = nav ? nav.offsetHeight : 0, vh = window.innerHeight;
     targets().forEach((t, i) => {
@@ -430,6 +441,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", () => { place(); schedule(); });
+  document.addEventListener("glide:end", schedule);
   new ResizeObserver(() => { place(); schedule(); }).observe(main);
   place();
   update();
@@ -443,7 +455,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Only on a page that is visible at load: a background tab shows everything in place.
   if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
   const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, :scope > .plans > *, :scope > .plans__note, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
+    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, :scope > .plans > *, .how__left > h2, .how__steps > li, .how__note, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {
@@ -494,7 +506,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
     new IntersectionObserver(([entry]) => {
       clearTimeout(outTimer);
       if (!motionOK.matches) return;
-      if (!played && enoughInView(entry)) {
+      if (!played && !glide.active && enoughInView(entry)) {
         played = true;
         startAnim(el);
         countUp(el);
@@ -528,30 +540,50 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
 })();
 
 // In-page links ([data-glide], e.g. "Oncer for teams" -> #teams): a real anchor, so it
-// works without JavaScript. With it, Lenis glides there in 0.9s (instantly under reduced
-// motion). The target's scroll-margin-top clears the sticky top bar; Lenis and the browser
-// both honour it. Everything between here and the landing screen is shown in its final
-// state first, so the glide never passes blank space and nothing on arrival is still
-// waiting to fade in. Arriving at #how, the How section holds step 1 still until
-// arrival, then plays it compressed.
+// works without JavaScript. With it, the browser's own jump is prevented and Lenis
+// scrolls there once, in 0.9s whatever the distance (a speed-based glide over ~6,000px
+// would be slow). The target's scroll-margin-top clears the sticky top bar; Lenis reads
+// it too. Before the glide, everything between here and the landing screen is shown in
+// its final state, so nothing on arrival is still waiting to fade in; during it,
+// scroll-driven work is paused (see `glide` above). The URL keeps no hash, so a refresh
+// still opens at the hero. From the keyboard, focus moves to the section, as a native
+// jump would.
 $$("a[data-glide]").forEach((link) => link.addEventListener("click", (e) => {
   const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
   if (!target) return;
   e.preventDefault();
+  const fromKeyboard = e.detail === 0;
   const landing = target.getBoundingClientRect().top + window.scrollY + window.innerHeight;
   $$(".rv").forEach((el) => { if (el.getBoundingClientRect().top + window.scrollY < landing) el.classList.remove("rv"); });
-  const isHow = target.id === "how";
-  if (smooth.lenis) {
-    if (isHow) document.dispatchEvent(new CustomEvent("how:glide"));
-    smooth.lenis.scrollTo(target, {
-      duration: 0.9,
+
+  let timer = 0;
+  const end = () => {
+    if (!glide.active) return;
+    glide.active = false;
+    clearTimeout(timer);
+    document.dispatchEvent(new CustomEvent("glide:end", { detail: { target } }));
+    if (fromKeyboard) {
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    }
+  };
+  glide.active = true;
+  document.dispatchEvent(new CustomEvent("glide:start", { detail: { target } }));
+  const lenis = smooth.lenis;
+  if (lenis) {
+    const duration = 0.9;
+    lenis.scrollTo(target, {
+      duration,
       easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic: fast start, gentle stop
-      onComplete: () => { if (isHow) document.dispatchEvent(new CustomEvent("how:arrive")); },
+      force: true, // even if Lenis was stopped, e.g. by the modal
+      onComplete: end,
     });
+    // A wheel or touch during the glide takes over from it and onComplete never comes.
+    timer = setTimeout(end, duration * 1000 + 300);
   } else {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    // Reduced motion (or Lenis missing): the browser's own jump, made here, at once.
+    target.scrollIntoView({ block: "start" });
+    end();
   }
-  // No hash in the URL, so a refresh after the glide opens at the hero again.
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 }));
