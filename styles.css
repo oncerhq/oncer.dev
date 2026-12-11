@@ -1225,7 +1225,18 @@ html.js .how__pin > .how__stage { display: none; }
 .bm--range { width: calc(var(--w) * 1%); height: 14px; border: 2px solid var(--unknown); border-radius: 7px; transform: translateY(-50%); }
 .strip__val { position: absolute; left: 0; top: 14px; transform: translateX(-50%); color: var(--amber-fg); font: 500 12px var(--mono); white-space: nowrap; }
 .strip__val--range { left: calc(var(--w) * .5%); }
-.strip__note { margin: 14px 0 -14px; color: var(--amber-fg); font: 500 12px var(--mono); }
+/* Value labels under the track: Oncer's 0% left-aligned under its dot, plain retries'
+   100% right-aligned under its dot, check-then-retry centred. On narrow screens the 88%
+   label sits a line lower, clear of the 100% label beside it. */
+.strip__val--oncer { left: -5px; transform: none; color: var(--committed); font-size: 13px; }
+.strip__val--plain { left: 5px; transform: translateX(-100%); color: var(--faint); }
+@media (max-width: 759px) {
+  .strip__row--near { padding-bottom: 46px; }
+  .strip__val--near { top: 32px; }
+}
+.strip__title { margin: 0 0 16px; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.strip__also { max-width: 60ch; margin: 24px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.55; }
+.bench__chart .strip__also + .bench__note { margin-top: 12px; }
 .strip__axis { display: flex; justify-content: space-between; gap: 16px; margin: 10px 0 0; color: var(--faint); font: 500 12px var(--mono); }
 /* Exact counts: on hover, keyboard focus, or a tap (.is-tip). */
 .bm[data-tip] { cursor: default; }
