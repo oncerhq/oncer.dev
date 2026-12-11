@@ -1234,10 +1234,20 @@ html.js .how__pin > .how__stage { display: none; }
   .strip__row--near { padding-bottom: 46px; }
   .strip__val--near { top: 32px; }
 }
-.strip__title { margin: 0 0 16px; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+/* Plain retries by fault, under the 98%: label left, count right, ruled like the strip. */
+.byfault__title { margin: 36px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--ink); color: var(--faint); font: 500 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.byfault { max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.bench__main .byfault__title { max-width: 420px; }
+.byfault li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+.byfault__n { flex: none; color: var(--faint); font: 500 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+/* One finding under each strip row; the rows get a little more room. */
+.strip__row { padding: 20px 0 22px; }
+.strip__note { margin: 38px 0 0; max-width: 60ch; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
+@media (max-width: 759px) { .strip__row--near { padding-bottom: 22px; } .strip__row--near .strip__note { margin-top: 56px; } }
+.strip__title { margin: 0; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.strip__unit { margin: 4px 0 16px; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
 .strip__also { max-width: 60ch; margin: 24px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.55; }
 .bench__chart .strip__also + .bench__note { margin-top: 12px; }
-.strip__axis { display: flex; justify-content: space-between; gap: 16px; margin: 10px 0 0; color: var(--faint); font: 500 12px var(--mono); }
 /* Exact counts: on hover, keyboard focus, or a tap (.is-tip). */
 .bm[data-tip] { cursor: default; }
 .bm[data-tip]::after {

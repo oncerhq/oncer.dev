@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=e3f3e0f4">
+  <link rel="stylesheet" href="/styles.css?v=dda5ab23">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
   <script src="/main.js?v=870fa612" defer></script>
@@ -282,9 +282,17 @@
         <div class="bench__main">
           <p class="bench__big">98%<span class="bench__of">85 of 87</span></p>
           <p class="bench__line">of faults after a save became duplicates with plain retries</p>
+          <h3 class="byfault__title" id="byfault-title">Plain retries, by fault</h3>
+          <ul class="byfault" aria-labelledby="byfault-title">
+            <li><span>Response lost after save</span><span class="byfault__n">24 of 24</span></li>
+            <li><span>Error returned after save</span><span class="byfault__n">22 of 23</span></li>
+            <li><span>Save slower than timeout</span><span class="byfault__n">30 of 31</span></li>
+            <li><span>Crash mid-call, then restart</span><span class="byfault__n">9 of 9</span></li>
+          </ul>
         </div>
         <div class="bench__chart">
           <h3 class="strip__title" id="strip-title">Where checking first breaks</h3>
+          <p class="strip__unit">% of faults that became duplicates</p>
           <ul class="legend">
             <li><span class="bm bm--plain" aria-hidden="true"></span>Plain retries</li>
             <li><span class="bm bm--check" aria-hidden="true"></span>Check, then retry</li>
@@ -299,6 +307,7 @@
                 <span class="strip__pos a a-slide-x" style="--x:88;--d:.1s"><span class="bm bm--check" tabindex="0" role="img" aria-label="Check, then retry: 88%, 14 of 16" data-tip="14 of 16" data-tip-at="mid"></span><span class="strip__val strip__val--near" aria-hidden="true">88%</span></span>
                 <span class="strip__pos" style="--x:0"><span class="bm bm--oncer" tabindex="0" role="img" aria-label="Oncer: 0%, 0 of 14" data-tip="0 of 14" data-tip-at="start"></span><span class="strip__val strip__val--oncer" aria-hidden="true">0%</span></span>
               </div>
+              <p class="strip__note">Check-then-retry missed a record that existed in 14 of 16 checks.</p>
             </div>
             <div class="strip__row">
               <p class="strip__label">5 agents race on one action</p>
@@ -307,11 +316,11 @@
                 <span class="strip__pos a a-slide-x" style="--x:45;--d:.22s"><span class="bm bm--range" style="--w:21" tabindex="0" role="img" aria-label="Check, then retry: 45 to 66%, 178 to 263 of 400" data-tip="178–263 of 400" data-tip-at="mid"></span><span class="strip__val strip__val--range" style="--w:21" aria-hidden="true">45–66%</span></span>
                 <span class="strip__pos" style="--x:0"><span class="bm bm--oncer" tabindex="0" role="img" aria-label="Oncer: 0%, 0 of 400" data-tip="0 of 400" data-tip-at="start"></span><span class="strip__val strip__val--oncer" aria-hidden="true">0%</span></span>
               </div>
+              <p class="strip__note">5 agents, 100 runs: 178–263 duplicate bookings with check-then-retry.</p>
             </div>
           </div>
-          <p class="strip__axis" aria-hidden="true"><span>0%</span><span>100% became duplicates</span></p>
-          <p class="strip__also">On timeouts, lost replies and crashes, checking first and Oncer both made 0 duplicates.</p>
-          <p class="bench__note">Simulated CRM with injected faults, 100 runs per scenario. Rates are duplicates out of faults that hit after the save. The race has no injected faults, so check-then-retry's count there varies with timing (range over 5 runs).</p>
+          <p class="strip__also">Even when checking works, only Oncer keeps a record of what happened.</p>
+          <p class="bench__note">Simulated CRM with injected faults.</p>
           <a class="bench__link" href="https://docs.oncer.dev/benchmark/">See the benchmark <span aria-hidden="true">→</span></a>
         </div>
       </div>
