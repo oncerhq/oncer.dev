@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oncer · Reliable writes for AI agents</title>
-  <meta name="description" content="Reliable writes for AI agents that act on real systems. Oncer finds out whether a write really happened before anything is retried.">
+  <title>Oncer · A record of every agent write</title>
+  <meta name="description" content="Oncer keeps a record of every write your AI agent makes and whether it really landed, so it happens once, and you know when it didn't.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F5F3ED">
   <link rel="canonical" href="https://oncer.dev/">
@@ -12,15 +12,15 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://oncer.dev/">
   <meta property="og:site_name" content="Oncer">
-  <meta property="og:title" content="Oncer · Reliable writes for AI agents">
-  <meta property="og:description" content="Reliable writes for AI agents that act on real systems. Oncer finds out whether a write really happened before anything is retried.">
+  <meta property="og:title" content="Oncer · A record of every agent write">
+  <meta property="og:description" content="Oncer keeps a record of every write your AI agent makes and whether it really landed, so it happens once, and you know when it didn't.">
   <meta property="og:image" content="https://oncer.dev/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Agents guess. Oncer checks.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Oncer · Reliable writes for AI agents">
-  <meta name="twitter:description" content="Reliable writes for AI agents that act on real systems. Oncer finds out whether a write really happened before anything is retried.">
+  <meta name="twitter:title" content="Oncer · A record of every agent write">
+  <meta name="twitter:description" content="Oncer keeps a record of every write your AI agent makes and whether it really landed, so it happens once, and you know when it didn't.">
   <meta name="twitter:image" content="https://oncer.dev/assets/og.png">
   <meta name="twitter:image:alt" content="Agents guess. Oncer checks.">
 
@@ -28,10 +28,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=a5cc73ff">
+  <link rel="stylesheet" href="/styles.css?v=40d5845b">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-  <script src="/main.js?v=a2979b61" defer></script>
+  <script src="/main.js?v=c72e4dd7" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq"]}</script>
 </head>
 <body>
@@ -58,7 +58,8 @@
       <div class="hero__copy">
         <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Open source <span aria-hidden="true">·</span> Launching soon</p>
         <h1 id="hero-title">Agents guess.<br> Oncer <span class="h1-check">checks.<svg class="h1-check__line" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 11 C 36 7, 80 5.5, 120 7.5 S 176 12, 197 6"/></svg></span></h1>
-        <p class="lede">Reliable writes for AI agents that act on real systems.</p>
+        <p class="lede">Double charges. Duplicate claims. Filings that never went in. You usually find out from the customer.</p>
+        <p class="lede">Oncer records every write your agent makes and checks whether it really landed.</p>
         <div class="hero__row" data-slot="hero">
           <div class="actions">
             <a class="btn btn--primary" href="mailto:jay@oncer.dev" data-talk data-hero-cta>Talk to us</a>
@@ -161,6 +162,7 @@
       <div class="how__pin">
         <div class="how__left">
           <h2 id="how-title">How Oncer finds out</h2>
+          <p class="how__intro">Every write leaves a record: what was attempted, what really happened, and how it was settled, including who signed off when a person had to decide.</p>
           <ol class="how__steps">
             <li class="how__step is-active" data-how-step="1">
               <h3 class="how__title">Recorded before it runs</h3>
@@ -183,7 +185,6 @@
               <span class="how__bar" aria-hidden="true"><i></i></span>
             </li>
           </ol>
-          <p class="how__note">Every write leaves a record: what was attempted, what really happened, and how it was settled, including who signed off when a person had to decide.</p>
         </div>
         <div class="how__stage">
         <div class="hp how__panel surface" data-step="3">
