@@ -800,26 +800,8 @@ html.js .how__pin > .how__panel { display: none; }
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
-.bench__bad { display: inline-block; min-width: 1.6em; color: var(--text); }
-.bench__arrow { color: var(--faint); font-weight: 300; }
-.bench__good { color: var(--accent); }
 .bench__line { margin: 20px 0 0; max-width: 24em; color: var(--text); font-size: 17px; line-height: 1.5; text-wrap: balance; }
 .bench__note { margin: 10px 0 0; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
-.bars { width: 100%; border-collapse: collapse; font-size: 14px; }
-.bars th, .bars td { padding: 10px 0; text-align: left; font-weight: 400; vertical-align: middle; }
-.bars thead th { padding: 0 0 8px; color: var(--faint); font-size: 12.5px; font-weight: 500; }
-.bars tbody tr + tr th, .bars tbody tr + tr td { border-top: 1px solid var(--line); }
-.bars tbody th { width: 42%; padding-right: 16px; color: var(--muted); }
-.bar__cell { display: flex; align-items: center; gap: 10px; }
-.bars__h--oncer, .bar__ok { width: 52px; text-align: right !important; }
-.bar { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--raise); }
-.bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100%); border-radius: 3px; background: var(--red-fg); transform-origin: left; }
-.bar__n { width: 2ch; color: var(--muted); font: 500 13px var(--sans); font-variant-numeric: tabular-nums; text-align: right; }
-.bar__ok { color: var(--accent); font: 500 13px var(--sans); }
-@media (max-width: 520px) {
-  .bars tbody th { width: 44%; font-size: 13px; line-height: 1.3; }
-  .bars__h--oncer, .bar__ok { width: 40px; }
-}
 
 /* Works wherever your agent writes: text left, code right, tops aligned. */
 .where { display: grid; gap: 32px; }
@@ -1257,22 +1239,86 @@ html.js .how__pin > .how__stage { display: none; }
 .vs .mk { color: var(--faint); font-family: var(--mono); }
 .vs__col--oncer .mk { color: var(--committed); }
 
-/* Benchmark: the number, then the scenarios as a ledger table. */
+/* Benchmark: the number, then the duplicate-rate strip. */
 .bench__big { color: var(--ink); font-size: clamp(64px, 16vw, 112px); font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-.bench__bad { display: inline-block; min-width: 1.68em; color: var(--ink); text-align: left; }
-.bench__arrow { color: var(--pending); font-weight: 400; }
-.bench__good { color: var(--committed); }
 .bench__line { color: var(--ink); }
 .bench__note { color: var(--faint); font-size: 14px; }
-.bars thead th { padding-bottom: 10px; border-bottom: 1px solid var(--ink); color: var(--faint); font: 500 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-.bars tbody th, .bars tbody td { border-bottom: 1px solid var(--rule); }
-.bars tbody tr + tr th, .bars tbody tr + tr td { border-top: 0; }
-.bars tbody th { color: var(--ink); font-size: 15px; }
-.bar { background: var(--paper-2); border-radius: 2px; }
-.bar i { background: var(--failed); border-radius: 2px; }
-.bar__n { color: var(--ink-2); font: 500 13px var(--mono); }
-.bar__ok { color: var(--committed); font: 600 13px var(--mono); }
 .a-grow { --e: var(--ease); }
+.bench__big { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+.bench__of { color: var(--faint); font: 500 15px var(--mono); letter-spacing: 0; }
+.bench__line { margin-top: 16px; }
+.bench__chart { min-width: 0; }
+.bench__chart .bench__note { max-width: 60ch; margin-top: 28px; }
+
+/* Duplicate-rate strip: one 0–100% track per scenario. Marks: plain retries filled grey,
+   check-then-retry a hollow ring (a hollow bar for a range), Oncer filled green. Each
+   .strip__pos spans the track and is moved by --x% of it, so the slide is a transform. */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0 0 12px; border-bottom: 1px solid var(--ink); list-style: none; color: var(--faint); font: 500 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend .bm { position: static; transform: none; }
+.strip { display: grid; }
+.strip__row { padding: 16px 0 30px; border-bottom: 1px solid var(--rule); }
+.strip__label { margin: 0 0 16px; color: var(--ink); font-size: 15px; line-height: 1.4; }
+.strip__track { position: relative; height: 2px; margin-inline: 9px; background: var(--rule); }
+.strip__pos { position: absolute; inset: 0; pointer-events: none; transform: translateX(calc(var(--x) * 1%)); }
+.a-slide-x { --a: a-slide-x; --t: .5s; --e: var(--ease); }
+@keyframes a-slide-x { from { transform: translateX(0); } }
+.bm { position: absolute; left: 0; top: 50%; z-index: 1; display: inline-block; box-sizing: border-box; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: auto; }
+.bm--plain { width: 10px; height: 10px; background: var(--pending); }
+.bm--oncer { z-index: 2; width: 10px; height: 10px; background: var(--committed); }
+.bm--check { width: 18px; height: 18px; border: 2px solid var(--unknown); background: transparent; }
+.legend .bm--check { width: 14px; height: 14px; }
+.bm--range { width: calc(var(--w) * 1%); height: 14px; border: 2px solid var(--unknown); border-radius: 7px; transform: translateY(-50%); }
+.strip__val { position: absolute; left: 0; top: 14px; transform: translateX(-50%); color: var(--amber-fg); font: 500 12px var(--mono); white-space: nowrap; }
+.strip__val--range { left: calc(var(--w) * .5%); }
+/* Value labels under the track: Oncer's 0% left-aligned under its dot, plain retries'
+   100% right-aligned under its dot, check-then-retry centred. On narrow screens the 88%
+   label sits a line lower, clear of the 100% label beside it. */
+.strip__val--oncer { left: -5px; transform: none; color: var(--committed); font-size: 13px; }
+.strip__val--plain { left: 5px; transform: translateX(-100%); color: var(--faint); }
+@media (max-width: 759px) {
+  .strip__row--near { padding-bottom: 46px; }
+  .strip__val--near { top: 32px; }
+}
+/* Plain retries by fault, under the 98%: label left, count right, ruled like the strip. */
+.byfault__title { margin: 36px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--ink); color: var(--faint); font: 500 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.byfault { max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.bench__main .byfault__title { max-width: 420px; }
+.byfault li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+.byfault__n { flex: none; color: var(--faint); font: 500 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+/* One finding under each strip row; the rows get a little more room. */
+.strip__row { padding: 20px 0 22px; }
+.strip__note { margin: 38px 0 0; max-width: 60ch; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
+@media (max-width: 759px) { .strip__row--near { padding-bottom: 22px; } .strip__row--near .strip__note { margin-top: 56px; } }
+.strip__title { margin: 0; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.strip__unit { margin: 4px 0 16px; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
+.strip__also { max-width: 60ch; margin: 24px 0 0; color: var(--ink-2); font-size: 17px; line-height: 1.55; }
+.bench__chart .strip__also + .bench__note { margin-top: 12px; }
+/* Exact counts: on hover, keyboard focus, or a tap (.is-tip). */
+.bm[data-tip] { cursor: default; }
+.bm[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 3;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 11.5px/1.4 var(--mono);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity .15s var(--ease);
+}
+.bm[data-tip-at="start"]::after { left: -4px; transform: none; }
+.bm[data-tip-at="end"]::after { left: auto; right: -4px; transform: none; }
+.bm[data-tip]:hover::after, .bm[data-tip]:focus-visible::after, .bm.is-tip::after { opacity: 1; }
+.bm[data-tip]:hover, .bm[data-tip]:focus-visible, .bm.is-tip { z-index: 4; }
+.bm:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
+.bm--range:focus-visible { border-radius: 7px; }
 
 /* Works wherever: three tiles; each snippet is a dark card. */
 .tiles { display: grid; gap: 32px; }

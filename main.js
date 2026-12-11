@@ -455,7 +455,7 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
   // Only on a page that is visible at load: a background tab shows everything in place.
   if (!motionOK.matches || !("IntersectionObserver" in window) || document.visibilityState !== "visible") return;
   const parts = [...$$("main > .sep"), ...$$("main > .section").flatMap((section) =>
-    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bars thead tr, .bars tbody tr, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > h2, .how__steps > li, .how__intro, .how__pin > .how__stage", section))];
+    $$(":scope > .rl, :scope > h2, :scope > .section__sub, :scope > .duo > *, .vs__head, .vs__list > li, .bench__main, .bench__chart > .strip__also, .bench__chart > .bench__note, :scope > .tiles > *, .close > h2, .receipt__rows > div, .receipt__btn, .close__email, .close__text, .how__left > h2, .how__steps > li, .how__intro, .how__pin > .how__stage", section))];
   const below = parts.filter((el) => el.getBoundingClientRect().top > window.innerHeight);
   below.forEach((el) => el.classList.add("rv"));
   const io = new IntersectionObserver((entries) => {
@@ -472,6 +472,18 @@ const steps21 = Array.from({ length: 21 }, (_, i) => i / 20);
       });
   }, { threshold: 0.2 });
   below.forEach((el) => io.observe(el));
+})();
+
+// --- Benchmark strip: exact counts ----------------------------------------------------
+// Each mark shows its count on hover or keyboard focus (CSS). A tap toggles it; a tap
+// elsewhere or Escape closes it.
+(() => {
+  const marks = $$(".strip [data-tip]");
+  if (!marks.length) return;
+  const close = (except) => marks.forEach((m) => { if (m !== except) m.classList.remove("is-tip"); });
+  marks.forEach((m) => m.addEventListener("click", (e) => { e.stopPropagation(); close(m); m.classList.toggle("is-tip"); }));
+  document.addEventListener("click", () => close());
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 })();
 
 // --- Play once on view -------------------------------------------------------------------

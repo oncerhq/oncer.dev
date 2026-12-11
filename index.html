@@ -28,10 +28,10 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=40d5845b">
+  <link rel="stylesheet" href="/styles.css?v=e9ee1453">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-  <script src="/main.js?v=c72e4dd7" defer></script>
+  <script src="/main.js?v=ae83152a" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Oncer", "url": "https://oncer.dev", "sameAs": ["https://www.linkedin.com/company/oncerhq"]}</script>
 </head>
 <body>
@@ -299,29 +299,51 @@
     <section class="section" aria-labelledby="bench-title" data-anim="once">
       <p class="rl" data-rail data-state="pending"><span class="rl__num">04</span><span class="rl__label">benchmark</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="bench-title">One booking, not two.</h2>
+      <p class="section__sub">Checking first catches the simple cases. Real systems lag and agents race.</p>
       <div class="bench">
         <div class="bench__main">
-          <p class="bench__big"><span class="bench__bad" data-count="101">101</span> <span class="bench__arrow" aria-label="to">→</span> <span class="bench__good">0</span></p>
-          <p class="bench__line">duplicates on timeouts, lost replies and crashes: naive retries vs Oncer</p>
-          <p class="bench__note">How we measured: a simulated CRM with injected faults, 100 runs per scenario.</p>
+          <p class="bench__big">98%<span class="bench__of">85 of 87</span></p>
+          <p class="bench__line">of faults after a save became duplicates with plain retries</p>
+          <h3 class="byfault__title" id="byfault-title">Plain retries, by fault</h3>
+          <ul class="byfault" aria-labelledby="byfault-title">
+            <li><span>Response lost after save</span><span class="byfault__n">24 of 24</span></li>
+            <li><span>Error returned after save</span><span class="byfault__n">22 of 23</span></li>
+            <li><span>Save slower than timeout</span><span class="byfault__n">30 of 31</span></li>
+            <li><span>Crash mid-call, then restart</span><span class="byfault__n">9 of 9</span></li>
+          </ul>
         </div>
-          <div class="chart-wrap">
-          <div class="surface chart">
-          <table class="bars">
-            <caption class="visually-hidden">Duplicates per scenario, 100 runs each</caption>
-            <thead>
-              <tr><th scope="col"><span class="visually-hidden">Scenario</span></th><th scope="col" class="bars__h">Naive retries</th><th scope="col" class="bars__h bars__h--oncer">Oncer</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">Save slower than timeout</th><td><span class="bar__cell"><span class="bar"><i class="a a-grow" style="--w:1;--d:.3s;--t:.9s"></i></span><span class="bar__n">30</span></span></td><td class="bar__ok">0</td></tr>
-              <tr><th scope="row">Response lost after save</th><td><span class="bar__cell"><span class="bar"><i class="a a-grow" style="--w:.8;--d:.42s;--t:.9s"></i></span><span class="bar__n">24</span></span></td><td class="bar__ok">0</td></tr>
-              <tr><th scope="row">Error returned after save</th><td><span class="bar__cell"><span class="bar"><i class="a a-grow" style="--w:.7333;--d:.54s;--t:.9s"></i></span><span class="bar__n">22</span></span></td><td class="bar__ok">0</td></tr>
-              <tr><th scope="row">Search lags behind saves</th><td><span class="bar__cell"><span class="bar"><i class="a a-grow" style="--w:.5333;--d:.66s;--t:.9s"></i></span><span class="bar__n">16</span></span></td><td class="bar__ok">0</td></tr>
-              <tr><th scope="row">Crash mid-call, then restart</th><td><span class="bar__cell"><span class="bar"><i class="a a-grow" style="--w:.3;--d:.78s;--t:.9s"></i></span><span class="bar__n">9</span></span></td><td class="bar__ok">0</td></tr>
-            </tbody>
-          </table>
+        <div class="bench__chart">
+          <h3 class="strip__title" id="strip-title">Where checking first breaks</h3>
+          <p class="strip__unit">% of faults that became duplicates</p>
+          <ul class="legend">
+            <li><span class="bm bm--plain" aria-hidden="true"></span>Plain retries</li>
+            <li><span class="bm bm--check" aria-hidden="true"></span>Check, then retry</li>
+            <li><span class="bm bm--oncer" aria-hidden="true"></span>Oncer</li>
+          </ul>
+          <p class="visually-hidden">Share of faults after a save that became duplicates. Search lags behind saves: plain retries 100% (16 of 16), check then retry 88% (14 of 16), Oncer 0% (0 of 14). 5 agents race on one action: plain retries 100% (400 of 400), check then retry 45 to 66% (178 to 263 of 400, range over 5 runs), Oncer 0% (0 of 400).</p>
+          <div class="strip" role="group" aria-labelledby="strip-title">
+            <div class="strip__row strip__row--near">
+              <p class="strip__label">Search lags behind saves</p>
+              <div class="strip__track">
+                <span class="strip__pos a a-slide-x" style="--x:100;--d:.1s"><span class="bm bm--plain" tabindex="0" role="img" aria-label="Plain retries: 100%, 16 of 16" data-tip="16 of 16" data-tip-at="end"></span><span class="strip__val strip__val--plain" aria-hidden="true">100%</span></span>
+                <span class="strip__pos a a-slide-x" style="--x:88;--d:.1s"><span class="bm bm--check" tabindex="0" role="img" aria-label="Check, then retry: 88%, 14 of 16" data-tip="14 of 16" data-tip-at="mid"></span><span class="strip__val strip__val--near" aria-hidden="true">88%</span></span>
+                <span class="strip__pos" style="--x:0"><span class="bm bm--oncer" tabindex="0" role="img" aria-label="Oncer: 0%, 0 of 14" data-tip="0 of 14" data-tip-at="start"></span><span class="strip__val strip__val--oncer" aria-hidden="true">0%</span></span>
+              </div>
+              <p class="strip__note">Check-then-retry missed a record that existed in 14 of 16 checks.</p>
+            </div>
+            <div class="strip__row">
+              <p class="strip__label">5 agents race on one action</p>
+              <div class="strip__track">
+                <span class="strip__pos a a-slide-x" style="--x:100;--d:.22s"><span class="bm bm--plain" tabindex="0" role="img" aria-label="Plain retries: 100%, 400 of 400" data-tip="400 of 400" data-tip-at="end"></span><span class="strip__val strip__val--plain" aria-hidden="true">100%</span></span>
+                <span class="strip__pos a a-slide-x" style="--x:45;--d:.22s"><span class="bm bm--range" style="--w:21" tabindex="0" role="img" aria-label="Check, then retry: 45 to 66%, 178 to 263 of 400" data-tip="178–263 of 400" data-tip-at="mid"></span><span class="strip__val strip__val--range" style="--w:21" aria-hidden="true">45–66%</span></span>
+                <span class="strip__pos" style="--x:0"><span class="bm bm--oncer" tabindex="0" role="img" aria-label="Oncer: 0%, 0 of 400" data-tip="0 of 400" data-tip-at="start"></span><span class="strip__val strip__val--oncer" aria-hidden="true">0%</span></span>
+              </div>
+              <p class="strip__note">5 agents, 100 runs: 178–263 duplicate bookings with check-then-retry.</p>
+            </div>
           </div>
-          </div>
+          <p class="strip__also">Even when checking works, only Oncer keeps a record of what happened.</p>
+          <p class="bench__note">Simulated CRM with injected faults, 100 runs per scenario. Race range over 5 runs.</p>
+        </div>
       </div>
     </section>
 
