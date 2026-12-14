@@ -133,7 +133,7 @@
     <section class="section" aria-labelledby="no-title">
       <p class="rl" data-rail data-state="pending"><span class="rl__num">01</span><span class="rl__label">the problem</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="no-title">An unclear result isn't a no.</h2>
-      <p class="section__sub">Agents now move money, file claims and submit filings. When one of those calls is unclear, a guess means a double charge, a duplicate claim, or a filing that never went in.</p>
+      <p class="section__sub">Agents now move money, file claims and submit filings. When one of those calls is unclear, guessing is expensive.</p>
       <div class="duo">
         <article class="pc">
           <h3 class="pc__label">Phantom failure</h3>
@@ -277,7 +277,7 @@
     <section class="section" aria-labelledby="bench-title" data-anim="once">
       <p class="rl" data-rail data-state="pending"><span class="rl__num">03</span><span class="rl__label">benchmark</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="bench-title">One booking, not two.</h2>
-      <p class="section__sub">Checking first catches the simple cases. Real systems lag and agents race.</p>
+      <p class="section__sub">Checking first breaks when search lags or agents race.</p>
       <div class="bench">
         <div class="bench__main">
           <p class="bench__big">98%<span class="bench__of">85 of 87</span></p>
@@ -316,7 +316,7 @@
                 <span class="strip__pos a a-slide-x" style="--x:45;--d:.22s"><span class="bm bm--range" style="--w:21" tabindex="0" role="img" aria-label="Check, then retry: 45 to 66%, 178 to 263 of 400" data-tip="178–263 of 400" data-tip-at="mid"></span><span class="strip__val strip__val--range" style="--w:21" aria-hidden="true">45–66%</span></span>
                 <span class="strip__pos" style="--x:0"><span class="bm bm--oncer" tabindex="0" role="img" aria-label="Oncer: 0%, 0 of 400" data-tip="0 of 400" data-tip-at="start"></span><span class="strip__val strip__val--oncer" aria-hidden="true">0%</span></span>
               </div>
-              <p class="strip__note">5 agents, 100 runs: 178–263 duplicate bookings with check-then-retry.</p>
+              <p class="strip__note">5 agents, 100 runs: 178–263 duplicates with check-then-retry.</p>
             </div>
           </div>
           <p class="strip__also">Even when checking works, only Oncer keeps a record of what happened.</p>
@@ -386,7 +386,7 @@
           <div class="plan__body">
             <p class="plan__lede">Everything works in the open-source version. No limits, no lock-in.</p>
             <dl class="rec plan__rows">
-              <div><dt>license</dt><dd>Apache-2.0, free forever</dd></div>
+              <div><dt>license</dt><dd>Apache-2.0</dd></div>
               <div><dt>includes</dt><dd>Python library, MCP proxy and CLI</dd></div>
               <div><dt>runs on</dt><dd>your infrastructure, SQLite or Postgres</dd></div>
               <div><dt>setup</dt><dd><code>pip install oncer</code>, or the MCP proxy</dd></div>
@@ -396,7 +396,7 @@
         </article>
         <article class="plan plan--teams">
           <p class="plan__label">For teams <span class="tag" data-tone="blue">Early access</span></p>
-          <h3 class="plan__title">Reliable writes, without the upkeep.</h3>
+          <h3 class="plan__title">We set it up and keep it working.</h3>
           <div class="plan__body">
             <ul class="plan__list">
               <li>We set Oncer up on your systems with you</li>
@@ -433,7 +433,7 @@
     <p class="modal__sub">Tell me a little about your agents and what they write into.</p>
     <div class="modal__form" data-form-slot></div>
     <div class="modal__thanks" data-thanks hidden>
-      <p class="modal__thanks-title">Thanks — I'll be in touch.</p>
+      <p class="modal__thanks-title">Thanks, I'll be in touch.</p>
       <p class="modal__thanks-text">If it's easier to describe your setup in writing, email me at <a href="mailto:jay@oncer.dev">jay@oncer.dev</a>.</p>
       <p class="modal__thanks-text">— Jay</p>
     </div>
