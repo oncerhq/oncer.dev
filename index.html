@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oncer · A record of every agent write</title>
-  <meta name="description" content="Oncer keeps a record of every write your AI agent makes and whether it really landed, so it happens once, and you know when it didn't.">
+  <meta name="description" content="Oncer keeps a verified record of every write your AI agent makes: what it changed, who it was for, and whether it really landed.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#F5F3ED">
   <link rel="canonical" href="https://oncer.dev/">
@@ -13,14 +13,14 @@
   <meta property="og:url" content="https://oncer.dev/">
   <meta property="og:site_name" content="Oncer">
   <meta property="og:title" content="Oncer · A record of every agent write">
-  <meta property="og:description" content="Oncer keeps a record of every write your AI agent makes and whether it really landed, so it happens once, and you know when it didn't.">
+  <meta property="og:description" content="Oncer keeps a verified record of every write your AI agent makes: what it changed, who it was for, and whether it really landed.">
   <meta property="og:image" content="https://oncer.dev/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Agents guess. Oncer checks.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Oncer · A record of every agent write">
-  <meta name="twitter:description" content="Oncer keeps a record of every write your AI agent makes and whether it really landed, so it happens once, and you know when it didn't.">
+  <meta name="twitter:description" content="Oncer keeps a verified record of every write your AI agent makes: what it changed, who it was for, and whether it really landed.">
   <meta name="twitter:image" content="https://oncer.dev/assets/og.png">
   <meta name="twitter:image:alt" content="Agents guess. Oncer checks.">
 
@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=dda5ab23">
+  <link rel="stylesheet" href="/styles.css?v=62f965c0">
   <script>document.documentElement.classList.add("js"); if (matchMedia("(prefers-reduced-motion: no-preference)").matches) { document.documentElement.classList.add("motion"); if (document.visibilityState === "visible") document.documentElement.classList.add("intro"); }</script>
   <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
   <script src="/main.js?v=870fa612" defer></script>
@@ -59,7 +59,7 @@
       <div class="hero__copy">
         <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Open source <span aria-hidden="true">·</span> Apache-2.0</p>
         <h1 id="hero-title">Agents guess.<br> Oncer <span class="h1-check">checks.<svg class="h1-check__line" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M3 11 C 36 7, 80 5.5, 120 7.5 S 176 12, 197 6"/></svg></span></h1>
-        <p class="lede">Double charges. Duplicate claims. Filings that never went in. You usually find out from the customer.</p>
+        <p class="lede">Your agent issues refunds, files claims and updates records in systems you don't control. Few teams can say what it actually did.</p>
         <p class="lede">Oncer records every write your agent makes and checks whether it really landed.</p>
         <div class="hero__row" data-slot="hero">
           <div class="actions">
@@ -163,12 +163,32 @@
     </section>
 
     <div class="sep" aria-hidden="true"></div>
+    <section class="section" id="record" aria-labelledby="record-title">
+      <p class="rl" data-rail data-state="pending"><span class="rl__num">02</span><span class="rl__label">the record</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
+      <h2 id="record-title">A record of every write your agent makes.</h2>
+      <p class="section__sub">What it changed, who it was for, and how it was confirmed. Checked against the real system, not taken on the agent's word.</p>
+      <div class="surface led">
+        <p class="led__sum"><span class="led__name">refunds-agent · today</span><span>6 writes</span><span><i data-tone="green"></i>4 confirmed by the system</span><span><i data-tone="ink"></i>1 settled by a person</span><span><i data-tone="red"></i>1 failed, then retried</span></p>
+        <div class="led__table" role="table" aria-label="Example record of an agent's writes">
+          <div class="led__row led__row--head" role="row"><span role="columnheader">Time</span><span role="columnheader">Action</span><span role="columnheader">For</span><span role="columnheader">System</span><span role="columnheader">Outcome</span><span role="columnheader">How it was confirmed</span></div>
+            <div class="led__row" role="row"><span class="led__time" role="cell">10:02:14</span><span class="led__act" role="cell">Refund issued</span><span class="led__for" role="cell">order A-1042</span><span class="led__sys" role="cell">Stripe</span><span class="led__out" role="cell"><span class="tag" data-tone="green">COMMITTED</span></span><span class="led__how" role="cell">Stripe confirmed it (re_3Px9)</span></div>
+            <div class="led__row led__row--hl" role="row"><span class="led__time" role="cell">10:02:19</span><span class="led__act" role="cell">Ticket closed</span><span class="led__for" role="cell">ticket #8812</span><span class="led__sys" role="cell">Zendesk</span><span class="led__out" role="cell"><span class="tag" data-tone="green">COMMITTED</span></span><span class="led__how" role="cell">Call timed out. Found on check, retry blocked.</span></div>
+            <div class="led__row led__row--hl" role="row"><span class="led__time" role="cell">10:02:31</span><span class="led__act" role="cell">Email sent</span><span class="led__for" role="cell">ana@acme.co</span><span class="led__sys" role="cell">SendGrid</span><span class="led__out" role="cell"><span class="tag" data-tone="green">COMMITTED</span></span><span class="led__how" role="cell">Unclear at first. Settled by sam: seen in the SendGrid log.</span></div>
+            <div class="led__row" role="row"><span class="led__time" role="cell">10:02:40</span><span class="led__act" role="cell">Note added</span><span class="led__for" role="cell">contact ana@acme.co</span><span class="led__sys" role="cell">HubSpot</span><span class="led__out" role="cell"><span class="tag" data-tone="red">FAILED</span></span><span class="led__how" role="cell">Nothing found on check. Safe to retry.</span></div>
+            <div class="led__row" role="row"><span class="led__time" role="cell">10:03:05</span><span class="led__act" role="cell">Note added</span><span class="led__for" role="cell">contact ana@acme.co</span><span class="led__sys" role="cell">HubSpot</span><span class="led__out" role="cell"><span class="tag" data-tone="green">COMMITTED</span></span><span class="led__how" role="cell">HubSpot confirmed it (note 5521)</span></div>
+            <div class="led__row" role="row"><span class="led__time" role="cell">10:04:12</span><span class="led__act" role="cell">Refund issued</span><span class="led__for" role="cell">order A-1057</span><span class="led__sys" role="cell">Stripe</span><span class="led__out" role="cell"><span class="tag" data-tone="green">COMMITTED</span></span><span class="led__how" role="cell">Stripe confirmed it (re_3Q1c)</span></div>
+        </div>
+      </div>
+      <p class="led__note">Example data. Every row is an entry in Oncer's ledger, with its full timeline kept as evidence. <code>oncer list</code> and <code>oncer timeline</code> show it from your terminal.</p>
+    </section>
+
+    <div class="sep" aria-hidden="true"></div>
     <section class="section how" id="how" aria-labelledby="how-title" data-how>
-      <p class="rl" data-rail data-state="pending"><span class="rl__num">02</span><span class="rl__label">how it works</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
+      <p class="rl" data-rail data-state="pending"><span class="rl__num">03</span><span class="rl__label">how it works</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <div class="how__pin">
         <div class="how__left">
           <h2 id="how-title">How Oncer finds out</h2>
-          <p class="how__intro">Every write leaves a record: what was attempted, what really happened, and how it was settled, including who signed off when a person had to decide.</p>
+          <p class="how__intro">Four steps, from the moment a write is planned to the moment it's settled.</p>
           <ol class="how__steps">
             <li class="how__step is-active" data-how-step="1">
               <h3 class="how__title">Recorded before it runs</h3>
@@ -275,7 +295,7 @@
 
     <div class="sep" aria-hidden="true"></div>
     <section class="section" aria-labelledby="bench-title" data-anim="once">
-      <p class="rl" data-rail data-state="pending"><span class="rl__num">03</span><span class="rl__label">benchmark</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
+      <p class="rl" data-rail data-state="pending"><span class="rl__num">04</span><span class="rl__label">benchmark</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="bench-title">One booking, not two.</h2>
       <p class="section__sub">Checking first breaks when search lags or agents race.</p>
       <div class="bench">
@@ -328,7 +348,7 @@
 
     <div class="sep" aria-hidden="true"></div>
     <section class="section" aria-labelledby="where-title">
-      <p class="rl" data-rail data-state="pending"><span class="rl__num">04</span><span class="rl__label">integrations</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
+      <p class="rl" data-rail data-state="pending"><span class="rl__num">05</span><span class="rl__label">integrations</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="where-title">Works wherever your agent writes</h2>
       <div class="tiles">
         <article class="tile">
@@ -347,7 +367,7 @@
         </article>
         <article class="tile">
           <h3 class="tile__title">Any MCP server</h3>
-          <p class="tile__line">Put the proxy in front, no code changes.</p>
+          <p class="tile__line">Put the proxy in front, no code changes. Every write tool call is recorded and checked.</p>
           <div class="tile__code tile__code--cmd">
             <button class="copy tile__copy" type="button" data-copy="snip-mcp" aria-label="Copy command">
               <svg class="copy__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>
@@ -377,7 +397,7 @@
 
     <div class="sep" aria-hidden="true"></div>
     <section class="section" id="teams" aria-labelledby="teams-title" data-glide-fit=".plans">
-      <p class="rl" data-rail data-state="pending"><span class="rl__num">05</span><span class="rl__label">for teams</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
+      <p class="rl" data-rail data-state="pending"><span class="rl__num">06</span><span class="rl__label">for teams</span><span class="stack rl__chip" aria-hidden="true"><span class="tag" data-tone="gray" data-s="pending">PENDING</span><span class="tag" data-tone="blue" data-s="inflight">IN_FLIGHT</span><span class="tag" data-tone="green" data-s="committed">COMMITTED</span></span></p>
       <h2 id="teams-title">Oncer for teams</h2>
       <div class="plans" data-rail-end>
         <article class="plan plan--light">
@@ -399,7 +419,7 @@
           <h3 class="plan__title">We set it up and keep it working.</h3>
           <div class="plan__body">
             <ul class="plan__list">
-              <li>A report on how often your agent's writes end unclear or would have been duplicated</li>
+              <li>Clear answers when someone asks what the agent did: your team, support or a customer's security review</li>
               <li>We set Oncer up on your systems with you</li>
               <li>Probes for the systems you write to, written and kept working by us</li>
               <li>Help getting it into production</li>

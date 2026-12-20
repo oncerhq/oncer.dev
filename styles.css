@@ -1535,3 +1535,33 @@ html.motion .how__panel.is-fast.is-armed .a {
   .footer__inner { flex-wrap: wrap; row-gap: 10px; }
   .footer__links { flex-wrap: wrap; row-gap: 8px; }
 }
+
+
+/* The record: an example ledger, one row per write. */
+.led.surface { padding: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); box-shadow: var(--card-shadow); }
+.led__sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0; padding: 14px 20px; border-bottom: 1px solid var(--line); color: var(--ink-2); font: 500 12.5px/1.5 var(--mono); }
+.led__name { color: var(--ink); }
+.led__sum i { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 999px; vertical-align: 1px; background: var(--green-fg); }
+.led__sum i[data-tone="red"] { background: var(--red-fg); }
+.led__sum i[data-tone="ink"] { background: var(--ink); }
+.led__row { display: grid; grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .7fr) 104px minmax(0, 2fr); gap: 16px; align-items: center; padding: 13px 20px; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; }
+.led__row:last-child { border-bottom: 0; }
+.led__row--head { padding-block: 10px; background: var(--raise); color: var(--faint); font: 500 11.5px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.led__row--hl { background: color-mix(in srgb, var(--green-bg) 55%, transparent); }
+.led__time, .led__for { color: var(--ink-2); font: 12.5px/1.45 var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.led__act { color: var(--ink); font-weight: 500; }
+.led__sys { color: var(--ink-2); }
+.led__how { color: var(--ink-2); font-size: 14px; }
+.led__row--hl .led__how { color: var(--ink); }
+.led__note { max-width: 70ch; margin: 16px 0 0; color: var(--faint); font-size: 13.5px; line-height: 1.5; }
+.led__note code { color: var(--ink); font-size: 12.5px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .led__row--head { display: none; }
+  .led__row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "time act out" "time for out" "how how how"; gap: 2px 12px; padding: 14px 16px; }
+  .led__time { grid-area: time; align-self: start; padding-top: 2px; }
+  .led__act { grid-area: act; }
+  .led__for { grid-area: for; }
+  .led__sys { display: none; }
+  .led__out { grid-area: out; align-self: start; }
+  .led__how { grid-area: how; margin-top: 6px; }
+}
